@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MenuIcon, SproutIcon, ThermometerIcon } from "lucide-react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +21,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { canAccessRoute, ROLE_LABELS } from "@/lib/auth/permissions";
 import { ClimateWidget } from "./climate-widget";
 import { NAV_ITEMS, isRouteActive } from "./nav-items";
 import { UserMenu } from "./user-menu";
@@ -35,6 +37,12 @@ export function MobileHeader({
 }: MobileHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const { user } = useAuth();
+
+  const visibleItems = NAV_ITEMS.filter((item) =>
+    canAccessRoute(user?.role, item.href)
+  );
+  const roleLabel = user ? ROLE_LABELS[user.role] : "مهمان";
 
   return (
     <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:hidden">
@@ -71,8 +79,11 @@ export function MobileHeader({
             </div>
           </SheetHeader>
 
-          <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="منوی موبایل">
-            {NAV_ITEMS.map((item) => {
+          <nav
+            className="flex-1 space-y-1 overflow-y-auto p-3"
+            aria-label="منوی موبایل"
+          >
+            {visibleItems.map((item) => {
               const active = isRouteActive(pathname, item.href);
               return (
                 <Link
@@ -102,14 +113,14 @@ export function MobileHeader({
           <div className="flex items-center justify-between gap-2 p-3">
             <div className="min-w-0 text-start">
               <p className="truncate text-xs font-semibold text-foreground">
-                کاربر سیستم
+                {user?.name ?? "کاربر سیستم"}
               </p>
               <p className="truncate text-[11px] text-muted-foreground">
-                md@doroudi.ir
+                {user?.email ?? ""}
               </p>
             </div>
             <Badge variant="secondary" className="shrink-0 text-[10px]">
-              مدیر
+              {roleLabel}
             </Badge>
           </div>
         </SheetContent>

@@ -7,6 +7,7 @@ import {
   SnowflakeIcon,
   TruckIcon,
 } from "lucide-react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -24,6 +25,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { getAllowedOperations } from "@/lib/auth/permissions";
+import type { EventKind } from "@/lib/domain/types";
 
 interface OperationOverlayProps {
   mobileOpen: boolean;
@@ -32,13 +35,23 @@ interface OperationOverlayProps {
   onDesktopOpenChange: (open: boolean) => void;
 }
 
-const quickOperations = [
+interface QuickOperationOption {
+  href: string;
+  title: string;
+  description: string;
+  icon: typeof SnowflakeIcon;
+  badgeClass: string;
+  requiredKinds: EventKind[];
+}
+
+const QUICK_OPERATIONS: QuickOperationOption[] = [
   {
     href: "/cold-storage",
     title: "عملیات سردخانه",
     description: "ثبت ورود پیاز یا انتقال به گلخانه",
     icon: SnowflakeIcon,
     badgeClass: "bg-stage-cold-storage-bg text-stage-cold-storage",
+    requiredKinds: ["receive", "transfer"],
   },
   {
     href: "/greenhouse",
@@ -46,6 +59,7 @@ const quickOperations = [
     description: "ثبت کاشت و برداشت دسته‌های لیلیوم",
     icon: Flower2Icon,
     badgeClass: "bg-stage-greenhouse-bg text-stage-greenhouse",
+    requiredKinds: ["plant", "harvest"],
   },
   {
     href: "/distribution",
@@ -53,6 +67,7 @@ const quickOperations = [
     description: "ثبت ارسال شاخه گل به مرکز پخش",
     icon: TruckIcon,
     badgeClass: "bg-stage-distribution-bg text-stage-distribution",
+    requiredKinds: ["dispatch"],
   },
   {
     href: "/sales",
@@ -60,13 +75,21 @@ const quickOperations = [
     description: "ثبت فاکتور نقدی، اعتباری یا چکی",
     icon: ShoppingBagIcon,
     badgeClass: "bg-stage-sales-bg text-stage-sales",
+    requiredKinds: ["sale"],
   },
 ];
 
 function QuickOperationList({ onSelect }: { onSelect: () => void }) {
+  const { user } = useAuth();
+  const allowed = getAllowedOperations(user?.role);
+
+  const visibleOperations = QUICK_OPERATIONS.filter((op) =>
+    op.requiredKinds.some((kind) => allowed.includes(kind))
+  );
+
   return (
     <div className="grid gap-2.5 p-4">
-      {quickOperations.map((op) => (
+      {visibleOperations.map((op) => (
         <Link
           key={op.href}
           href={op.href}

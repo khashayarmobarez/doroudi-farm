@@ -4,6 +4,7 @@ import { useState } from "react";
 import { DirectionProvider } from "@radix-ui/react-direction";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
+import { AuthProvider } from "@/components/auth/AuthProvider";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -21,9 +22,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <DirectionProvider dir="rtl">
       <QueryClientProvider client={queryClient}>
-        {children}
-        {/* Logical end side in RTL is bottom-left */}
-        <Toaster richColors dir="rtl" position="bottom-left" />
+        <AuthProvider>
+          {children}
+          {/* Logical end side in RTL is bottom-left */}
+          <Toaster richColors dir="rtl" position="bottom-left" />
+        </AuthProvider>
       </QueryClientProvider>
     </DirectionProvider>
   );

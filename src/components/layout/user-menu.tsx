@@ -1,7 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { LogOutIcon, ShieldCheckIcon, UserIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { LogOutIcon, RepeatIcon, UserIcon } from "lucide-react";
+import { toast } from "sonner";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,12 +16,42 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ROLE_LABELS } from "@/lib/auth/permissions";
+import type { UserRole } from "@/lib/domain/types";
 
 interface UserMenuProps {
   compact?: boolean;
 }
 
+const ALL_ROLES: UserRole[] = [
+  "manager",
+  "cold_storage",
+  "greenhouse",
+  "distribution",
+  "sales",
+];
+
 export function UserMenu({ compact = false }: UserMenuProps) {
+  const { user, isMockMode, logout, switchRole } = useAuth();
+  const router = useRouter();
+
+  const displayName = user?.name ?? "کاربر سیستم";
+  const displayEmail = user?.email ?? "";
+  const roleLabel = user ? ROLE_LABELS[user.role] : "مهمان";
+  const initials = displayName.trim().charAt(0) || "م";
+
+  const handleRoleSwitch = async (role: UserRole) => {
+    try {
+      await switchRole(role);
+      toast.success(`نقش به «${ROLE_LABELS[role]}» تغییر یافت.`);
+      router.replace("/");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "خطا در تغییر نقش کاربری"
+      );
+    }
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -34,53 +66,80 @@ export function UserMenu({ compact = false }: UserMenuProps) {
             aria-label="منوی کاربر"
           >
             <Avatar size="sm">
-              <AvatarFallback className="bg-primary/10 text-primary font-semibold">
-                م
+              <AvatarFallback className="bg-primary/10 font-semibold text-primary">
+                {initials}
               </AvatarFallback>
             </Avatar>
             {!compact && (
               <div className="flex flex-col items-start text-start leading-tight">
                 <span className="text-xs font-semibold text-foreground">
-                  کاربر سیستم
+                  {displayName}
                 </span>
-                <span className="text-[11px] text-muted-foreground">مدیر</span>
+                <span className="text-[11px] text-muted-foreground">
+                  {roleLabel}
+                </span>
               </div>
             )}
           </Button>
         }
       />
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex items-center justify-between gap-2 py-2">
-            <div className="flex items-center gap-2">
-              <UserIcon className="size-4 text-muted-foreground" />
-              <div className="flex flex-col text-start">
-                <span className="text-xs font-semibold text-foreground">
-                  کاربر سیستم
-                </span>
-                <span className="text-[11px] font-normal text-muted-foreground">
-                  md@doroudi.ir
-                </span>
+            <div className="flex min-w-0 items-center gap-2">
+              <UserIcon className="size-4 shrink-0 text-muted-foreground" />
+              <div className="min-w-0 text-start">
+                <p className="truncate text-xs font-semibold text-foreground">
+                  {displayName}
+                </p>
+                {displayEmail && (
+                  <p className="truncate text-[11px] font-normal text-muted-foreground">
+                    {displayEmail}
+                  </p>
+                )}
               </div>
             </div>
-            <Badge variant="secondary" className="text-[10px]">
-              مدیر
+            <Badge variant="secondary" className="shrink-0 text-[10px]">
+              {roleLabel}
             </Badge>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem disabled className="gap-2">
-          <ShieldCheckIcon className="size-4" />
-          <span>نقش: مدیر کل (دمو)</span>
-        </DropdownMenuItem>
+
+        {isMockMode && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <RepeatIcon className="size-3.5" />
+                <span>تغییر سریع نقش (حالت آزمایشی)</span>
+              </DropdownMenuLabel>
+              {ALL_ROLES.map((role) => (
+                <DropdownMenuItem
+                  key={role}
+                  disabled={user?.role === role}
+                  onClick={() => handleRoleSwitch(role)}
+                  className="justify-between text-xs"
+                >
+                  <span>{ROLE_LABELS[role]}</span>
+                  {user?.role === role && (
+                    <Badge variant="outline" className="text-[10px]">
+                      فعال
+                    </Badge>
+                  )}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuGroup>
+          </>
+        )}
+
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          render={<Link href="/login" />}
           variant="destructive"
+          onClick={() => logout()}
           className="gap-2"
         >
           <LogOutIcon className="size-4" />
-          <span>ورود / تغییر حساب</span>
+          <span>خروج از حساب</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

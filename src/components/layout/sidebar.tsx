@@ -9,6 +9,7 @@ import {
   SproutIcon,
   UserIcon,
 } from "lucide-react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -18,12 +19,19 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { canAccessRoute, ROLE_LABELS } from "@/lib/auth/permissions";
 import { ClimateWidget } from "./climate-widget";
 import { NAV_ITEMS, isRouteActive } from "./nav-items";
 
 export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
+  const { user } = useAuth();
+
+  const visibleItems = NAV_ITEMS.filter((item) =>
+    canAccessRoute(user?.role, item.href)
+  );
+  const roleLabel = user ? ROLE_LABELS[user.role] : "مهمان";
 
   return (
     <aside
@@ -70,10 +78,13 @@ export function Sidebar() {
         </Button>
       </div>
 
-      {/* Navigation links */}
-      <nav className="flex-1 space-y-1 overflow-y-auto p-2.5" aria-label="بخش‌های سامانه">
+      {/* Navigation links filtered by role */}
+      <nav
+        className="flex-1 space-y-1 overflow-y-auto p-2.5"
+        aria-label="بخش‌های سامانه"
+      >
         <TooltipProvider>
-          {NAV_ITEMS.map((item) => {
+          {visibleItems.map((item) => {
             const active = isRouteActive(pathname, item.href);
             const linkElement = (
               <Link
@@ -127,17 +138,17 @@ export function Sidebar() {
           {!collapsed && (
             <div className="min-w-0 text-start">
               <p className="truncate text-xs font-semibold text-sidebar-foreground">
-                کاربر سیستم
+                {user?.name ?? "کاربر سیستم"}
               </p>
               <p className="truncate text-[11px] text-muted-foreground">
-                md@doroudi.ir
+                {user?.email ?? ""}
               </p>
             </div>
           )}
         </div>
         {!collapsed && (
           <Badge variant="secondary" className="shrink-0 text-[10px]">
-            مدیر
+            {roleLabel}
           </Badge>
         )}
       </div>
