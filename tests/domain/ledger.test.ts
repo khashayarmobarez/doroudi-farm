@@ -10,6 +10,7 @@ import {
   getCommissionStatus,
   getCultivarList,
   getCultivarReportSummary,
+  getDashboardSparklines,
   getDistributionBalance,
   getGreenhouseBatchSummaries,
   getGreenhouseSummary,
@@ -754,5 +755,70 @@ describe("Dashboard analytics aggregations", () => {
     const onlyAli = getSellerCommissionLedger(events, "علی");
     expect(onlyAli).toHaveLength(1);
     expect(onlyAli[0].seller).toBe("علی");
+  });
+
+  it("computes 7-day dashboard KPI sparklines accurately", () => {
+    const events: FarmEvent[] = [
+      ...makeBaseEvents(), // receive 1000 (Dec 1), transfer 400 (Dec 3), plant 250 (Dec 5), harvest 200 (Dec 8), dispatch 120 (Dec 10)
+      {
+        id: "rec-dec-12",
+        kind: "receive",
+        model: "کازابلانکا",
+        qty: 300,
+        day: "2026-12-12",
+      },
+      {
+        id: "sale-dec-13",
+        kind: "sale",
+        model: "سوربون",
+        qty: 50,
+        day: "2026-12-13",
+        customer: "گلفروشی یاس",
+        customer_type: "final",
+        seller: "علی",
+        payment: "cash",
+        price: 70000,
+        settled_day: "2026-12-13",
+      },
+    ];
+
+    // 7-day window ending TODAY (2026-12-14): 2026-12-08 .. 2026-12-14
+    const sparklines = getDashboardSparklines(events, 7, TODAY);
+
+    expect(sparklines.coldStorage).toHaveLength(7);
+    expect(sparklines.coldStorage[0]).toMatchObject({
+      day: "2026-12-08",
+      value: 600, // 1000 - 400 before Dec 8
+    });
+    expect(sparklines.coldStorage[4]).toMatchObject({
+      day: "2026-12-12",
+      value: 900, // +300 on Dec 12
+    });
+    expect(sparklines.coldStorage[6]).toMatchObject({
+      day: "2026-12-14",
+      value: 900,
+    });
+
+    expect(sparklines.greenhouse[0].value).toBe(250);
+    expect(sparklines.greenhouse[6].value).toBe(250);
+
+    // Distribution starts at 0 on Dec 8, becomes 120 on Dec 10, drops to 70 on Dec 13
+    expect(sparklines.distribution[0]).toMatchObject({
+      day: "2026-12-08",
+      value: 0,
+    });
+    expect(sparklines.distribution[2]).toMatchObject({
+      day: "2026-12-10",
+      value: 120,
+    });
+    expect(sparklines.distribution[5]).toMatchObject({
+      day: "2026-12-13",
+      value: 70,
+    });
+
+    // Sales revenue is 0 except 50 * 70000 = 3,500,000 on Dec 13
+    expect(sparklines.salesRevenue.map((p) => p.value)).toEqual([
+      0, 0, 0, 0, 0, 3500000, 0,
+    ]);
   });
 });

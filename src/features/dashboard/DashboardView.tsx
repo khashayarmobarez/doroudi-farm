@@ -1,10 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import Link from "next/link";
 import {
   AlertTriangleIcon,
-  ArrowDownIcon,
   ArrowLeftIcon,
   Flower2Icon,
   HistoryIcon,
@@ -12,6 +11,9 @@ import {
   SnowflakeIcon,
   TruckIcon,
 } from "lucide-react";
+import { Area, AreaChart, ResponsiveContainer } from "recharts";
+import { AnimatedPersianNumber } from "@/components/shared/AnimatedPersianNumber";
+import { TiltCard } from "@/components/shared/TiltCard";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,17 +38,22 @@ import { useTehranToday } from "@/hooks/useTehranToday";
 import {
   EVENT_KIND_LABELS,
   getColdStorageBalance,
+  getCultivarList,
+  getDashboardSparklines,
   getDistributionBalance,
   getGreenhouseSummary,
   getOverdueReceivablesSummary,
   getPeriodSalesRevenue,
 } from "@/lib/domain/ledger";
-import type { EventKind } from "@/lib/domain/types";
+import type { EventKind, KpiSparklinePoint } from "@/lib/domain/types";
 import {
   formatPersianNumber,
   formatToman,
   isoToJalali,
 } from "@/lib/format/persian";
+import { cn } from "@/lib/utils";
+import { CommandCenterHero } from "./CommandCenterHero";
+import { FarmPipeline3D } from "./FarmPipeline3D";
 import { HarvestVsSalesChart } from "./HarvestVsSalesChart";
 
 const KIND_BADGE_CLASS: Record<EventKind, string> = {
@@ -61,20 +68,59 @@ const KIND_BADGE_CLASS: Record<EventKind, string> = {
 function DashboardSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true" aria-label="در حال بارگذاری داشبورد">
-      <Skeleton className="h-20 w-full rounded-xl" />
+      <Skeleton className="h-44 w-full rounded-2xl sm:h-48" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-28 w-full rounded-xl" />
+          <Skeleton key={i} className="h-36 w-full rounded-xl" />
         ))}
       </div>
-      <Skeleton className="h-32 w-full rounded-xl" />
+      <Skeleton className="h-56 w-full rounded-xl" />
       <Skeleton className="h-80 w-full rounded-xl" />
       <Skeleton className="h-64 w-full rounded-xl" />
     </div>
   );
 }
 
+function KpiSparkline({
+  data,
+  strokeColor,
+  gradientId,
+}: {
+  data: KpiSparklinePoint[];
+  strokeColor: string;
+  gradientId: string;
+}) {
+  if (data.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="h-10 w-full min-w-0 pt-1" dir="ltr" aria-hidden="true">
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={data} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
+          <defs>
+            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor={strokeColor} stopOpacity={0.34} />
+              <stop offset="95%" stopColor={strokeColor} stopOpacity={0.0} />
+            </linearGradient>
+          </defs>
+          <Area
+            type="monotone"
+            dataKey="value"
+            stroke={strokeColor}
+            strokeWidth={1.75}
+            fill={`url(#${gradientId})`}
+            fillOpacity={1}
+            isAnimationActive={false}
+          />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
 export function DashboardView() {
+  const uid = useId().replace(/:/g, "");
   const { data: events = [], isLoading, isError, error } = useFarmEvents();
   const todayIso = useTehranToday();
 
@@ -82,20 +128,31 @@ export function DashboardView() {
     const cold = getColdStorageBalance(events);
     const greenhouse = getGreenhouseSummary(events);
     const distribution = getDistributionBalance(events);
+    const cultivarCount = getCultivarList(events).length;
     const sales30dRevenue = todayIso
       ? getPeriodSalesRevenue(events, 30, todayIso)
       : 0;
     const overdue = todayIso
       ? getOverdueReceivablesSummary(events, todayIso)
       : { count: 0, totalAmount: 0 };
+    const sparklines = todayIso
+      ? getDashboardSparklines(events, 7, todayIso)
+      : {
+          coldStorage: [],
+          greenhouse: [],
+          distribution: [],
+          salesRevenue: [],
+        };
     const recent = events.slice(0, 5);
 
     return {
       cold,
       greenhouse,
       distribution,
+      cultivarCount,
       sales30dRevenue,
       overdue,
+      sparklines,
       recent,
     };
   }, [events, todayIso]);
@@ -120,75 +177,52 @@ export function DashboardView() {
 
   const kpis = [
     {
+      key: "cold",
       href: "/cold-storage",
       title: "موجودی سردخانه",
       unit: "پیاز",
-      value: formatPersianNumber(summary.cold.totalStock),
+      rawValue: summary.cold.totalStock,
       icon: SnowflakeIcon,
       accentText: "text-stage-cold-storage",
       accentBg: "bg-stage-cold-storage-bg",
+      strokeColor: "var(--stage-cold-storage)",
+      sparkline: summary.sparklines.coldStorage,
     },
     {
+      key: "greenhouse",
       href: "/greenhouse",
       title: "کاشت گلخانه",
       unit: "پیاز",
-      value: formatPersianNumber(summary.greenhouse.totalPlantedBulbs),
+      rawValue: summary.greenhouse.totalPlantedBulbs,
       icon: Flower2Icon,
       accentText: "text-stage-greenhouse",
       accentBg: "bg-stage-greenhouse-bg",
+      strokeColor: "var(--stage-greenhouse)",
+      sparkline: summary.sparklines.greenhouse,
     },
     {
+      key: "distribution",
       href: "/distribution",
       title: "موجودی مرکز پخش",
       unit: "شاخه",
-      value: formatPersianNumber(summary.distribution.totalStock),
+      rawValue: summary.distribution.totalStock,
       icon: TruckIcon,
       accentText: "text-stage-distribution",
       accentBg: "bg-stage-distribution-bg",
+      strokeColor: "var(--stage-distribution)",
+      sparkline: summary.sparklines.distribution,
     },
     {
+      key: "sales",
       href: "/sales",
       title: "فروش ۳۰ روز اخیر",
       unit: "تومان",
-      value: formatPersianNumber(summary.sales30dRevenue),
+      rawValue: summary.sales30dRevenue,
       icon: ShoppingBagIcon,
       accentText: "text-stage-sales",
       accentBg: "bg-stage-sales-bg",
-    },
-  ];
-
-  const pipelineStages = [
-    {
-      href: "/cold-storage",
-      label: "سردخانه",
-      primary: `${formatPersianNumber(summary.cold.totalStock)} پیاز`,
-      secondary: `ورودی کل: ${formatPersianNumber(summary.cold.totalReceived)}`,
-      icon: SnowflakeIcon,
-      badgeClass: "bg-stage-cold-storage-bg text-stage-cold-storage",
-    },
-    {
-      href: "/greenhouse",
-      label: "گلخانه",
-      primary: `${formatPersianNumber(summary.greenhouse.totalPlantedBulbs)} پیاز کاشته`,
-      secondary: `برداشت: ${formatPersianNumber(summary.greenhouse.totalHarvestedStems)} شاخه`,
-      icon: Flower2Icon,
-      badgeClass: "bg-stage-greenhouse-bg text-stage-greenhouse",
-    },
-    {
-      href: "/distribution",
-      label: "مرکز پخش",
-      primary: `${formatPersianNumber(summary.distribution.totalStock)} شاخه`,
-      secondary: `ارسال کل: ${formatPersianNumber(summary.distribution.totalDispatched)}`,
-      icon: TruckIcon,
-      badgeClass: "bg-stage-distribution-bg text-stage-distribution",
-    },
-    {
-      href: "/sales",
-      label: "فروش",
-      primary: `${formatPersianNumber(summary.distribution.totalSold)} شاخه`,
-      secondary: formatToman(summary.sales30dRevenue),
-      icon: ShoppingBagIcon,
-      badgeClass: "bg-stage-sales-bg text-stage-sales",
+      strokeColor: "var(--stage-sales)",
+      sparkline: summary.sparklines.salesRevenue,
     },
   ];
 
@@ -224,94 +258,83 @@ export function DashboardView() {
         </Alert>
       )}
 
-      {/* 2. KPI Metric Grid (2x2 mobile, 4-col desktop) */}
+      {/* 2. Luxury Command Center Hero with Live Climate Gauges */}
+      <CommandCenterHero
+        todayIso={todayIso}
+        cultivarCount={summary.cultivarCount}
+        overdueCount={summary.overdue.count}
+        overdueAmount={summary.overdue.totalAmount}
+      />
+
+      {/* 3. Animated KPI Metric Grid with 3D Tilt & 7-day Sparklines */}
       <section aria-label="شاخص‌های کلیدی عملکرد">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
           {kpis.map((kpi) => (
-            <Link key={kpi.href} href={kpi.href} className="group block">
-              <Card className="h-full border-border transition-colors group-hover:border-primary/40">
-                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
-                  <CardTitle className="text-xs font-medium text-muted-foreground sm:text-sm">
-                    {kpi.title}
-                  </CardTitle>
-                  <div
-                    className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${kpi.accentBg} ${kpi.accentText}`}
-                  >
-                    <kpi.icon className="size-4" />
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-0.5 text-start">
-                  <p className="text-xl font-bold tabular-nums text-foreground sm:text-2xl">
-                    {kpi.value}
-                  </p>
-                  <p className="text-[11px] font-medium text-muted-foreground">
-                    {kpi.unit}
-                  </p>
-                </CardContent>
-              </Card>
-            </Link>
+            <TiltCard key={kpi.key} className="h-full" maxTiltDeg={4}>
+              <Link
+                href={kpi.href}
+                className="group block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Card className="flex h-full flex-col justify-between overflow-hidden border-border bg-card/95 transition-colors group-hover:border-primary/40">
+                  <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
+                    <CardTitle className="text-xs font-medium text-muted-foreground sm:text-sm">
+                      {kpi.title}
+                    </CardTitle>
+                    <div
+                      className={cn(
+                        "flex size-8 shrink-0 items-center justify-center rounded-lg",
+                        kpi.accentBg,
+                        kpi.accentText
+                      )}
+                    >
+                      <kpi.icon className="size-4" />
+                    </div>
+                  </CardHeader>
+
+                  <CardContent className="flex flex-1 flex-col justify-between gap-2 text-start">
+                    <div className="space-y-0.5">
+                      <p className="text-xl font-bold tabular-nums text-foreground sm:text-2xl">
+                        <AnimatedPersianNumber value={kpi.rawValue} />
+                      </p>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[11px] font-medium text-muted-foreground">
+                          {kpi.unit}
+                        </p>
+                        <span className="text-[10px] text-muted-foreground/75 tabular-nums">
+                          روند ۷ روزه
+                        </span>
+                      </div>
+                    </div>
+
+                    <KpiSparkline
+                      data={kpi.sparkline}
+                      strokeColor={kpi.strokeColor}
+                      gradientId={`${uid}-spark-${kpi.key}`}
+                    />
+                  </CardContent>
+                </Card>
+              </Link>
+            </TiltCard>
           ))}
         </div>
       </section>
 
-      {/* 3. Live Supply-Chain Pipeline */}
-      <Card className="border-border">
-        <CardHeader className="pb-3 text-start">
-          <CardTitle className="text-base font-bold">
-            زنجیره جریان محصول
-          </CardTitle>
-          <CardDescription className="text-xs">
-            وضعیت لحظه‌ای موجودی و انتقال در ۴ مرحله تولید تا فروش
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col items-stretch gap-2 md:flex-row md:items-center">
-            {pipelineStages.map((stage, idx) => (
-              <div
-                key={stage.href}
-                className="flex flex-1 flex-col items-center gap-2 md:flex-row"
-              >
-                <Link
-                  href={stage.href}
-                  className="flex w-full flex-1 items-center gap-3 rounded-xl border border-border bg-muted/25 p-3 text-start transition-colors hover:border-primary/40 hover:bg-muted/50"
-                >
-                  <div
-                    className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${stage.badgeClass}`}
-                  >
-                    <stage.icon className="size-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      {stage.label}
-                    </p>
-                    <p className="truncate text-sm font-bold tabular-nums text-foreground">
-                      {stage.primary}
-                    </p>
-                    <p className="truncate text-[11px] tabular-nums text-muted-foreground">
-                      {stage.secondary}
-                    </p>
-                  </div>
-                </Link>
+      {/* 4. Isometric 3D Supply-Chain Digital Twin Pipeline */}
+      <FarmPipeline3D
+        coldStockBulbs={summary.cold.totalStock}
+        coldTotalReceived={summary.cold.totalReceived}
+        greenhousePlantedBulbs={summary.greenhouse.totalPlantedBulbs}
+        greenhouseHarvestedStems={summary.greenhouse.totalHarvestedStems}
+        distributionStockStems={summary.distribution.totalStock}
+        distributionTotalDispatched={summary.distribution.totalDispatched}
+        totalSoldStems={summary.distribution.totalSold}
+        sales30dRevenue={summary.sales30dRevenue}
+      />
 
-                {idx < pipelineStages.length - 1 && (
-                  <div
-                    className="flex shrink-0 items-center justify-center text-muted-foreground/60"
-                    aria-hidden="true"
-                  >
-                    <ArrowDownIcon className="size-4 md:hidden" />
-                    <ArrowLeftIcon className="hidden size-4 md:block" />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* 4. Harvest vs. Sales Chart */}
+      {/* 5. Harvest vs. Sales Chart */}
       <HarvestVsSalesChart events={events} />
 
-      {/* 5. Recent Operations (last 5 events) */}
+      {/* 6. Recent Operations (last 5 events) */}
       <Card className="border-border">
         <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
           <div className="space-y-1 text-start">

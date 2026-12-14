@@ -10,6 +10,7 @@ import type {
   CreateEventInput,
   CultivarReportRow,
   CustomerType,
+  DashboardSparklines,
   DistributionBalanceSummary,
   DistributionModelRow,
   EventKind,
@@ -18,6 +19,7 @@ import type {
   GreenhouseSummary,
   HarvestVsSalesBucket,
   InvoiceStatus,
+  KpiSparklinePoint,
   OverdueReceivablesSummary,
   PaymentBreakdownSummary,
   PlantBatchStatus,
@@ -909,6 +911,96 @@ export function getHarvestVsSalesChartBuckets(
   }
 
   return buckets;
+}
+
+/**
+ * Computes daily KPI sparkline series over the last `days` days inclusive of `todayIso`.
+ * - coldStorage, greenhouse, distribution: cumulative end-of-day stock/planted level
+ * - salesRevenue: daily Toman sales revenue on each day
+ */
+export function getDashboardSparklines(
+  events: FarmEvent[],
+  days: number = 7,
+  todayIso: string = getTehranTodayIso()
+): DashboardSparklines {
+  const safeDays = days >= 2 && days <= 90 ? Math.floor(days) : 7;
+  const startIso = shiftIsoDays(todayIso, 1 - safeDays);
+
+  let coldRunning = 0;
+  let greenhouseRunning = 0;
+  let distRunning = 0;
+
+  const coldDeltaByDay = new Map<string, number>();
+  const ghDeltaByDay = new Map<string, number>();
+  const distDeltaByDay = new Map<string, number>();
+  const revenueByDay = new Map<string, number>();
+
+  for (const ev of events) {
+    if (ev.day > todayIso) {
+      continue;
+    }
+
+    const coldDelta =
+      ev.kind === "receive" ? ev.qty : ev.kind === "transfer" ? -ev.qty : 0;
+    const ghDelta = ev.kind === "plant" ? ev.qty : 0;
+    const distDelta =
+      ev.kind === "dispatch" ? ev.qty : ev.kind === "sale" ? -ev.qty : 0;
+
+    if (ev.day < startIso) {
+      coldRunning += coldDelta;
+      greenhouseRunning += ghDelta;
+      distRunning += distDelta;
+    } else {
+      if (coldDelta !== 0) {
+        coldDeltaByDay.set(
+          ev.day,
+          (coldDeltaByDay.get(ev.day) ?? 0) + coldDelta
+        );
+      }
+      if (ghDelta !== 0) {
+        ghDeltaByDay.set(ev.day, (ghDeltaByDay.get(ev.day) ?? 0) + ghDelta);
+      }
+      if (distDelta !== 0) {
+        distDeltaByDay.set(
+          ev.day,
+          (distDeltaByDay.get(ev.day) ?? 0) + distDelta
+        );
+      }
+      if (ev.kind === "sale") {
+        const rev = ev.qty * (ev.price ?? 0);
+        revenueByDay.set(ev.day, (revenueByDay.get(ev.day) ?? 0) + rev);
+      }
+    }
+  }
+
+  const coldStorage: KpiSparklinePoint[] = [];
+  const greenhouse: KpiSparklinePoint[] = [];
+  const distribution: KpiSparklinePoint[] = [];
+  const salesRevenue: KpiSparklinePoint[] = [];
+
+  for (let i = 0; i < safeDays; i++) {
+    const day = shiftIsoDays(startIso, i);
+    coldRunning += coldDeltaByDay.get(day) ?? 0;
+    greenhouseRunning += ghDeltaByDay.get(day) ?? 0;
+    distRunning += distDeltaByDay.get(day) ?? 0;
+    const dayRevenue = revenueByDay.get(day) ?? 0;
+
+    const jalaliFull = isoToJalali(day, "short");
+    const jalaliLabel =
+      jalaliFull.replace(/\s+\S+$/, "") || isoToJalali(day, "numeric");
+
+    coldStorage.push({ day, jalaliLabel, value: coldRunning });
+    greenhouse.push({ day, jalaliLabel, value: greenhouseRunning });
+    distribution.push({ day, jalaliLabel, value: distRunning });
+    salesRevenue.push({ day, jalaliLabel, value: dayRevenue });
+  }
+
+  return {
+    coldStorage,
+    greenhouse,
+    distribution,
+    salesRevenue,
+  };
 }
 
 /**

@@ -823,7 +823,7 @@ function OperationFormContent({
         disabled={createMutation.isPending}
         className="min-h-[48px] w-full text-sm font-bold"
       >
-        {createMutation.isPending ? "در حال ثبت..." : `ثبت ${meta.title}`}
+        {createMutation.isPending ? "در حال ثبت..." : meta.submitLabel}
       </Button>
     </form>
   );

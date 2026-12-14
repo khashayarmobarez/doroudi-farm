@@ -191,3 +191,16 @@ export interface CultivarReportRow {
   soldStems: number;
   revenue: number;
 }
+
+export interface KpiSparklinePoint {
+  day: string;
+  jalaliLabel: string;
+  value: number;
+}
+
+export interface DashboardSparklines {
+  coldStorage: KpiSparklinePoint[];
+  greenhouse: KpiSparklinePoint[];
+  distribution: KpiSparklinePoint[];
+  salesRevenue: KpiSparklinePoint[];
+}
