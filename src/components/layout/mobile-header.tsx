@@ -105,7 +105,7 @@ export function MobileHeader({
           </nav>
 
           <div className="p-3 pt-0">
-            <ClimateWidget connected={false} />
+            <ClimateWidget />
           </div>
 
           <Separator />
@@ -137,7 +137,7 @@ export function MobileHeader({
               <Button
                 variant="outline"
                 size="sm"
-                className="h-9 shrink-0 gap-1.5 rounded-full px-2.5 text-xs"
+                className="min-h-[44px] shrink-0 gap-1.5 rounded-full px-2.5 text-xs"
                 aria-label="وضعیت دمای سردخانه و گلخانه"
               >
                 <ThermometerIcon className="size-3.5 text-primary" />
@@ -148,7 +148,7 @@ export function MobileHeader({
             }
           />
           <PopoverContent align="end" className="w-64 p-2">
-            <ClimateWidget connected={false} />
+            <ClimateWidget />
           </PopoverContent>
         </Popover>
       )}

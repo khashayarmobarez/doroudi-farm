@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { Flower2Icon, SnowflakeIcon, ThermometerIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -8,6 +9,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useClimateReadings } from "@/hooks/useFarmData";
+import { formatPersianNumber } from "@/lib/format/persian";
 
 interface ClimateWidgetProps {
   coldStorageTemp?: string | null;
@@ -17,13 +20,31 @@ interface ClimateWidgetProps {
 }
 
 export function ClimateWidget({
-  coldStorageTemp = null,
-  greenhouseTemp = null,
-  connected = false,
+  coldStorageTemp,
+  greenhouseTemp,
+  connected,
   collapsed = false,
 }: ClimateWidgetProps) {
-  const coldDisplay = coldStorageTemp ?? "—";
-  const greenhouseDisplay = greenhouseTemp ?? "—";
+  const { data: readings = [] } = useClimateReadings();
+
+  const resolved = useMemo(() => {
+    const latestCold = readings.find((r) => r.zone === "cold_storage");
+    const latestGreenhouse = readings.find((r) => r.zone === "greenhouse");
+
+    const isConnected =
+      connected ?? (Boolean(latestCold) || Boolean(latestGreenhouse));
+
+    const coldDisplay =
+      coldStorageTemp ??
+      (latestCold ? formatPersianNumber(latestCold.temperature_c) : "—");
+    const greenhouseDisplay =
+      greenhouseTemp ??
+      (latestGreenhouse
+        ? formatPersianNumber(latestGreenhouse.temperature_c)
+        : "—");
+
+    return { isConnected, coldDisplay, greenhouseDisplay };
+  }, [readings, connected, coldStorageTemp, greenhouseTemp]);
 
   if (collapsed) {
     return (
@@ -33,15 +54,19 @@ export function ClimateWidget({
             render={
               <div className="flex flex-col items-center justify-center gap-1 rounded-lg border border-border bg-muted/40 p-2 text-muted-foreground">
                 <ThermometerIcon className="size-4 text-primary" />
-                <span className="text-[10px] font-medium tabular-nums">— °C</span>
+                <span className="text-[10px] font-medium tabular-nums" dir="ltr">
+                  {resolved.coldDisplay} °C
+                </span>
               </div>
             }
           />
           <TooltipContent side="left" className="text-xs">
             <div className="space-y-1">
-              <p className="tabular-nums">سردخانه: {coldDisplay} °C</p>
-              <p className="tabular-nums">گلخانه: {greenhouseDisplay} °C</p>
-              {!connected && (
+              <p className="tabular-nums">سردخانه: {resolved.coldDisplay} °C</p>
+              <p className="tabular-nums">
+                گلخانه: {resolved.greenhouseDisplay} °C
+              </p>
+              {!resolved.isConnected && (
                 <p className="text-muted-foreground">در انتظار اتصال حسگرها</p>
               )}
             </div>
@@ -61,7 +86,9 @@ export function ClimateWidget({
           </span>
           <span
             className={`size-2 rounded-full ${
-              connected ? "bg-emerald-500" : "bg-amber-500 animate-pulse"
+              resolved.isConnected
+                ? "bg-emerald-500"
+                : "bg-amber-500 animate-pulse"
             }`}
             aria-hidden="true"
           />
@@ -73,8 +100,11 @@ export function ClimateWidget({
               <SnowflakeIcon className="size-3.5" />
               سردخانه:
             </span>
-            <span className="font-semibold tabular-nums text-foreground" dir="ltr">
-              {coldDisplay} °C
+            <span
+              className="font-semibold tabular-nums text-foreground"
+              dir="ltr"
+            >
+              {resolved.coldDisplay} °C
             </span>
           </div>
 
@@ -83,13 +113,16 @@ export function ClimateWidget({
               <Flower2Icon className="size-3.5" />
               گلخانه:
             </span>
-            <span className="font-semibold tabular-nums text-foreground" dir="ltr">
-              {greenhouseDisplay} °C
+            <span
+              className="font-semibold tabular-nums text-foreground"
+              dir="ltr"
+            >
+              {resolved.greenhouseDisplay} °C
             </span>
           </div>
         </div>
 
-        {!connected && (
+        {!resolved.isConnected && (
           <p className="text-[11px] text-muted-foreground text-start">
             در انتظار اتصال حسگرها
           </p>

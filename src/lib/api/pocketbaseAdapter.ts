@@ -40,6 +40,58 @@ function pb(): PocketBase {
   return pbSingleton;
 }
 
+function handleUnauthorized(): never {
+  pb().authStore.clear();
+  if (
+    typeof window !== "undefined" &&
+    !window.location.pathname.startsWith("/login")
+  ) {
+    window.location.replace("/login");
+  }
+  throw new Error("نشست کاربری شما منقضی شده است. لطفاً دوباره وارد شوید.");
+}
+
+function translatePocketBaseError(error: unknown, fallback: string): Error {
+  if (error instanceof ClientResponseError) {
+    if (error.status === 401) {
+      handleUnauthorized();
+    }
+    if (error.status === 403) {
+      return new Error("شما مجوز انجام این عملیات را ندارید.");
+    }
+    if (error.status === 404) {
+      return new Error("اطلاعات مورد نظر در سرور یافت نشد.");
+    }
+    if (error.status === 0 || error.isAbort) {
+      return new Error("امکان برقراری ارتباط با سرور وجود ندارد.");
+    }
+
+    const fieldErrors = error.response?.data as
+      | Record<string, { message?: string }>
+      | undefined;
+    if (fieldErrors && typeof fieldErrors === "object") {
+      const firstKey = Object.keys(fieldErrors)[0];
+      const firstMsg = firstKey ? fieldErrors[firstKey]?.message : undefined;
+      if (firstMsg) {
+        return new Error(`خطای اعتبارسنجی (${firstKey}): ${firstMsg}`);
+      }
+    }
+
+    if (error.response?.message) {
+      return new Error(error.response.message);
+    }
+
+    if (error.status === 400) {
+      return new Error("اطلاعات واردشده معتبر نیست.");
+    }
+  }
+
+  if (error instanceof Error) {
+    return error;
+  }
+  return new Error(fallback);
+}
+
 function mapUserRecord(record: Record<string, unknown>): UserProfile {
   const rawRole = String(record.role ?? "sales") as UserRole;
   const role: UserRole = VALID_ROLES.has(rawRole) ? rawRole : "sales";
@@ -147,11 +199,18 @@ function buildEventsFilter(filters?: EventFilters): string {
 
 export const pocketbaseAdapter: FarmApiAdapter = {
   async login(email: string, password: string): Promise<UserProfile> {
-    const client = pb();
-    const authData = await client
-      .collection("users")
-      .authWithPassword(email.trim(), password);
-    return mapUserRecord(authData.record as unknown as Record<string, unknown>);
+    try {
+      const client = pb();
+      const authData = await client
+        .collection("users")
+        .authWithPassword(email.trim(), password);
+      return mapUserRecord(authData.record as unknown as Record<string, unknown>);
+    } catch (error) {
+      if (error instanceof ClientResponseError && error.status === 400) {
+        throw new Error("ایمیل یا رمز عبور اشتباه است.");
+      }
+      throw translatePocketBaseError(error, "خطا در ورود به سیستم.");
+    }
   },
 
   async logout(): Promise<void> {
@@ -161,6 +220,9 @@ export const pocketbaseAdapter: FarmApiAdapter = {
   async getCurrentUser(): Promise<UserProfile | null> {
     const client = pb();
     if (!client.authStore.isValid || !client.authStore.record) {
+      if (client.authStore.token) {
+        client.authStore.clear();
+      }
       return null;
     }
     return mapUserRecord(
@@ -169,15 +231,19 @@ export const pocketbaseAdapter: FarmApiAdapter = {
   },
 
   async listEvents(filters?: EventFilters): Promise<FarmEvent[]> {
-    const client = pb();
-    const filter = buildEventsFilter(filters);
-    const records = await client.collection("events").getFullList({
-      sort: "-day,-created",
-      ...(filter ? { filter } : {}),
-    });
-    return records.map((r) =>
-      mapEventRecord(r as unknown as Record<string, unknown>)
-    );
+    try {
+      const client = pb();
+      const filter = buildEventsFilter(filters);
+      const records = await client.collection("events").getFullList({
+        sort: "-day,-created",
+        ...(filter ? { filter } : {}),
+      });
+      return records.map((r) =>
+        mapEventRecord(r as unknown as Record<string, unknown>)
+      );
+    } catch (error) {
+      throw translatePocketBaseError(error, "خطا در دریافت لیست عملیات.");
+    }
   },
 
   async listCultivars(): Promise<string[]> {
@@ -195,52 +261,65 @@ export const pocketbaseAdapter: FarmApiAdapter = {
       if (error instanceof ClientResponseError && error.status === 404) {
         return getCultivarList([]);
       }
-      throw error;
+      throw translatePocketBaseError(error, "خطا در دریافت ارقام لیلیوم.");
     }
   },
 
   async createEvent(input: CreateEventInput): Promise<FarmEvent> {
-    const client = pb();
-    const payload: Record<string, unknown> = {
-      kind: input.kind,
-      model: input.model?.trim() ?? "",
-      qty: input.qty,
-      day: input.day,
-      batch: input.batch ?? null,
-      note: input.note?.trim() ?? "",
-    };
+    try {
+      const client = pb();
+      const payload: Record<string, unknown> = {
+        kind: input.kind,
+        model: input.model?.trim() ?? "",
+        qty: input.qty,
+        day: input.day,
+        batch: input.batch ?? null,
+        note: input.note?.trim() ?? "",
+      };
 
-    if (input.kind === "sale") {
-      payload.customer = input.customer?.trim() ?? "";
-      payload.customer_type = input.customer_type ?? null;
-      payload.seller = input.seller?.trim() ?? "";
-      payload.payment = input.payment ?? null;
-      payload.price = input.price ?? null;
-      payload.cheque = input.payment === "credit" ? (input.cheque ?? null) : null;
-      payload.due_day =
-        input.payment === "credit" ? (input.due_day ?? null) : null;
-      payload.settled_day = input.payment === "cash" ? input.day : null;
+      if (input.kind === "sale") {
+        payload.customer = input.customer?.trim() ?? "";
+        payload.customer_type = input.customer_type ?? null;
+        payload.seller = input.seller?.trim() ?? "";
+        payload.payment = input.payment ?? null;
+        payload.price = input.price ?? null;
+        payload.cheque =
+          input.payment === "credit" ? (input.cheque ?? null) : null;
+        payload.due_day =
+          input.payment === "credit" ? (input.due_day ?? null) : null;
+        payload.settled_day = input.payment === "cash" ? input.day : null;
+      }
+
+      const created = await client.collection("events").create(payload);
+      return mapEventRecord(created as unknown as Record<string, unknown>);
+    } catch (error) {
+      throw translatePocketBaseError(error, "خطا در ثبت عملیات.");
     }
-
-    const created = await client.collection("events").create(payload);
-    return mapEventRecord(created as unknown as Record<string, unknown>);
   },
 
   async settleSale(eventId: string, settleDay: string): Promise<FarmEvent> {
-    const updated = await pb()
-      .collection("events")
-      .update(eventId, { settled_day: settleDay });
-    return mapEventRecord(updated as unknown as Record<string, unknown>);
+    try {
+      const updated = await pb()
+        .collection("events")
+        .update(eventId, { settled_day: settleDay });
+      return mapEventRecord(updated as unknown as Record<string, unknown>);
+    } catch (error) {
+      throw translatePocketBaseError(error, "خطا در ثبت تسویه فاکتور.");
+    }
   },
 
   async withdrawCommission(
     eventId: string,
     withdrawDay: string
   ): Promise<FarmEvent> {
-    const updated = await pb()
-      .collection("events")
-      .update(eventId, { withdrawn_day: withdrawDay });
-    return mapEventRecord(updated as unknown as Record<string, unknown>);
+    try {
+      const updated = await pb()
+        .collection("events")
+        .update(eventId, { withdrawn_day: withdrawDay });
+      return mapEventRecord(updated as unknown as Record<string, unknown>);
+    } catch (error) {
+      throw translatePocketBaseError(error, "خطا در ثبت برداشت پورسانت.");
+    }
   },
 
   async getClimateReadings(): Promise<ClimateReading[]> {
@@ -255,8 +334,8 @@ export const pocketbaseAdapter: FarmApiAdapter = {
         mapClimateRecord(r as unknown as Record<string, unknown>)
       );
     } catch (error) {
-      if (error instanceof ClientResponseError && error.status === 404) {
-        return [];
+      if (error instanceof ClientResponseError && error.status === 401) {
+        handleUnauthorized();
       }
       return [];
     }

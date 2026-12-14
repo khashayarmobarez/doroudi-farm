@@ -328,7 +328,7 @@ export function DashboardView() {
             nativeButton={false}
             variant="outline"
             size="sm"
-            className="min-h-[40px] gap-1.5 text-xs"
+            className="min-h-[44px] gap-1.5 text-xs"
           >
             <span>همه گزارش‌ها</span>
             <ArrowLeftIcon className="size-3.5" />

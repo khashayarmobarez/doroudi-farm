@@ -9,6 +9,7 @@ import { OperationSheet } from "@/features/operations/OperationSheet";
 import { getAllowedOperations } from "@/lib/auth/permissions";
 import type { EventKind } from "@/lib/domain/types";
 import { BottomNav } from "./bottom-nav";
+import { DevRoleBar } from "./DevRoleBar";
 import { MobileHeader } from "./mobile-header";
 import { getPageTitleByPath } from "./nav-items";
 import { Sidebar } from "./sidebar";
@@ -69,11 +70,12 @@ export function AppShell({
   return (
     <RouteGuard>
       <OperationSheetContext.Provider value={contextValue}>
-        <div className="flex min-h-dvh w-full bg-background">
+        <div className="flex min-h-dvh w-full overflow-x-hidden bg-background">
           {/* Desktop collapsible right-side RTL sidebar */}
           <Sidebar />
 
           <div className="flex min-w-0 flex-1 flex-col">
+            <DevRoleBar />
             {/* Mobile sticky top header */}
             <MobileHeader
               title={resolvedTitle}

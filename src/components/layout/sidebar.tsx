@@ -120,7 +120,7 @@ export function Sidebar() {
 
       {/* Climate Widget */}
       <div className="p-2.5">
-        <ClimateWidget connected={false} collapsed={collapsed} />
+        <ClimateWidget collapsed={collapsed} />
       </div>
 
       <Separator className="bg-sidebar-border" />

@@ -700,7 +700,7 @@ export function SalesView() {
                   size="sm"
                   variant={activeFilter === opt.value ? "default" : "ghost"}
                   onClick={() => setFilter(opt.value)}
-                  className="min-h-[36px] px-3 text-xs"
+                  className="min-h-[44px] px-3 text-xs sm:min-h-[36px]"
                 >
                   {opt.label}
                 </Button>

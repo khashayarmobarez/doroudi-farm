@@ -150,7 +150,7 @@ export function ReportsView() {
                 size="sm"
                 variant={period === opt.value ? "default" : "ghost"}
                 onClick={() => setPeriod(opt.value)}
-                className="min-h-[36px] px-3 text-xs tabular-nums"
+                className="min-h-[44px] px-3 text-xs tabular-nums sm:min-h-[36px]"
               >
                 {opt.label}
               </Button>

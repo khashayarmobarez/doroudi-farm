@@ -304,7 +304,7 @@ export function ResponsiveEventList({
                           variant="ghost"
                           size="sm"
                           onClick={() => toggleExpanded(ev.id)}
-                          className="h-9 w-full justify-between px-1 text-xs text-muted-foreground"
+                          className="min-h-[44px] w-full justify-between px-1 text-xs text-muted-foreground"
                         >
                           <span>
                             {isExpanded ? "بستن جزئیات" : "مشاهده جزئیات"}
