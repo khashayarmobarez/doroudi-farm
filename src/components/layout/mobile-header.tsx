@@ -1,53 +1,148 @@
 "use client";
 
 import { useState } from "react";
-import { LayoutDashboardIcon, MenuIcon, UserIcon } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { MenuIcon, SproutIcon, ThermometerIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Sidebar } from "./sidebar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Separator } from "@/components/ui/separator";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { ClimateWidget } from "./climate-widget";
+import { NAV_ITEMS, isRouteActive } from "./nav-items";
+import { UserMenu } from "./user-menu";
 
 interface MobileHeaderProps {
   title: string;
   showClimatePill?: boolean;
 }
 
-export function MobileHeader({ title, showClimatePill = true }: MobileHeaderProps) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+export function MobileHeader({
+  title,
+  showClimatePill = true,
+}: MobileHeaderProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
-    <>
-      <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-        <SheetTrigger asChild>
-          <Button variant="outline" size="icon" className="mr-2">
-            <span className="sr-only">باز کردن منو navigation</span>
-            <MenuIcon className="size-5" />
-          </Button>
-        </SheetTrigger>
-        <SheetContent className="w-[260px] border-none bg-sidebar p-0 shadow-xl">
-          <Sidebar open={sidebarOpen} onOpenChange={setSidebarOpen} />
+    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:hidden">
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-11 shrink-0"
+              aria-label="باز کردن منو"
+            >
+              <MenuIcon className="size-5" />
+            </Button>
+          }
+        />
+        <SheetContent
+          side="right"
+          className="flex w-72 flex-col bg-sidebar p-0"
+        >
+          <SheetHeader className="border-b border-sidebar-border px-4 py-4 text-start">
+            <div className="flex items-center gap-3">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <SproutIcon className="size-5" />
+              </div>
+              <div className="min-w-0">
+                <SheetTitle className="text-sm font-bold text-sidebar-foreground">
+                  مزرعه درودی
+                </SheetTitle>
+                <SheetDescription className="text-[11px] font-medium tracking-wider text-muted-foreground">
+                  DOROUDI FARM
+                </SheetDescription>
+              </div>
+            </div>
+          </SheetHeader>
+
+          <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="منوی موبایل">
+            {NAV_ITEMS.map((item) => {
+              const active = isRouteActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-primary text-primary-foreground shadow-xs"
+                      : "text-sidebar-foreground hover:bg-sidebar-accent"
+                  }`}
+                >
+                  <item.icon className="size-4 shrink-0" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="p-3 pt-0">
+            <ClimateWidget connected={false} />
+          </div>
+
+          <Separator />
+
+          <div className="flex items-center justify-between gap-2 p-3">
+            <div className="min-w-0 text-start">
+              <p className="truncate text-xs font-semibold text-foreground">
+                کاربر سیستم
+              </p>
+              <p className="truncate text-[11px] text-muted-foreground">
+                md@doroudi.ir
+              </p>
+            </div>
+            <Badge variant="secondary" className="shrink-0 text-[10px]">
+              مدیر
+            </Badge>
+          </div>
         </SheetContent>
       </Sheet>
 
-      <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 px-3 py-1.5 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-        <Button
-          variant="outline"
-          size="icon"
-          className="mr-auto"
-          onClick={() => setSidebarOpen(true)}
-        >
-          <span className="sr-only">باز کردن منو</span>
-          <MenuIcon className="size-5" />
-        </Button>
-        <h1 className="flex-1 truncate text-sm font-semibold text-foreground">{title}</h1>
-        {showClimatePill && (
-          <Button variant="outline" size="sm" className="hidden sm:flex items-center gap-2">
-            <span className="text-xs font-medium tabular-nums text-foreground">سردخانه — °C</span>
-          </Button>
-        )}
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground">
-          <UserIcon className="size-4" />
-        </div>
-      </header>
-    </>
+      <h1 className="min-w-0 flex-1 truncate text-start text-sm font-bold text-foreground">
+        {title}
+      </h1>
+
+      {showClimatePill && (
+        <Popover>
+          <PopoverTrigger
+            render={
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 shrink-0 gap-1.5 rounded-full px-2.5 text-xs"
+                aria-label="وضعیت دمای سردخانه و گلخانه"
+              >
+                <ThermometerIcon className="size-3.5 text-primary" />
+                <span className="tabular-nums text-foreground" dir="ltr">
+                  — °C
+                </span>
+              </Button>
+            }
+          />
+          <PopoverContent align="end" className="w-64 p-2">
+            <ClimateWidget connected={false} />
+          </PopoverContent>
+        </Popover>
+      )}
+
+      <UserMenu compact />
+    </header>
   );
 }

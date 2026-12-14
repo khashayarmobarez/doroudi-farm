@@ -1,54 +1,91 @@
 "use client";
 
-import { Link } from "next/link";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboardIcon,
-  RefrigeratorIcon,
-  SunIcon,
-  TruckIcon,
-  PercentIcon,
-  BarChart3Icon,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { PlusIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { NAV_ITEMS, isRouteActive } from "./nav-items";
 
-interface BottomNavItem {
-  href: string;
-  label: string;
-  icon: React.ElementType;
-  badge?: number;
+interface BottomNavProps {
+  onAddOperation: () => void;
 }
 
-const navItems: BottomNavItem[] = [
-  { href: "/", label: "داشبورد", icon: LayoutDashboardIcon },
-  { href: "/cold-storage", label: "سردخانه", icon: RefrigeratorIcon },
-  { href: "/greenhouse", label: "گلخانه", icon: SunIcon },
-  { href: "/distribution", label: "توزيع", icon: TruckIcon },
-  { href: "/sales", label: "فروش", icon: PercentIcon },
-  { href: "/reports", label: "گزارشات", icon: BarChart3Icon },
-];
-
-export function BottomNav() {
+export function BottomNav({ onAddOperation }: BottomNavProps) {
   const pathname = usePathname();
+  const mobileItems = NAV_ITEMS.filter((item) => item.mobilePrimary).slice(0, 4);
+  const startItems = mobileItems.slice(0, 2);
+  const endItems = mobileItems.slice(2, 4);
 
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-50 flex h-16 items-center justify-center border-t border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 px-3 pb-2">
-      {navItems.map((item) => {
-        const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="flex flex-col items-center justify-center gap-1 px-3 py-1.5 rounded-xl transition-colors"
-            aria-current={isActive ? "page" : undefined}
+    <nav
+      aria-label="ناوبری پایین صفحه"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:hidden"
+    >
+      <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-center px-1 pb-1">
+        {startItems.map((item) => {
+          const active = isRouteActive(pathname, item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className="flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 transition-colors"
+            >
+              <item.icon
+                className={`size-5 ${
+                  active ? "text-primary" : "text-muted-foreground"
+                }`}
+              />
+              <span
+                className={`text-[11px] font-medium leading-none ${
+                  active ? "text-primary" : "text-muted-foreground"
+                }`}
+              >
+                {item.label}
+              </span>
+            </Link>
+          );
+        })}
+
+        <div className="flex flex-col items-center justify-center">
+          <Button
+            type="button"
+            onClick={onAddOperation}
+            aria-label="ثبت عملیات"
+            className="-mt-5 flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background transition-transform hover:scale-105 active:scale-95"
           >
-            <item.icon className={`size-5 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
-            <span className={`text-[0.7rem] font-medium leading-none ${isActive ? "text-primary" : "text-muted-foreground"}`}>
-              {item.label}
-            </span>
-          </Link>
-        );
-      })}
+            <PlusIcon className="size-6" />
+          </Button>
+          <span className="mt-0.5 text-[10px] font-semibold text-primary">
+            ثبت عملیات
+          </span>
+        </div>
+
+        {endItems.map((item) => {
+          const active = isRouteActive(pathname, item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className="flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 transition-colors"
+            >
+              <item.icon
+                className={`size-5 ${
+                  active ? "text-primary" : "text-muted-foreground"
+                }`}
+              />
+              <span
+                className={`text-[11px] font-medium leading-none ${
+                  active ? "text-primary" : "text-muted-foreground"
+                }`}
+              >
+                {item.label}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }

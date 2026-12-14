@@ -1,10 +1,6 @@
-"use client";
-
 import type { Metadata } from "next";
 import { Vazirmatn } from "next/font/google";
-import { DirectionProvider } from "@radix-ui/react-direction";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Sonner } from "sonner";
+import { Providers } from "@/components/providers";
 import "./globals.css";
 
 const vazirmatn = Vazirmatn({
@@ -15,34 +11,21 @@ const vazirmatn = Vazirmatn({
 });
 
 export const metadata: Metadata = {
-  title: "مزرعه درودی",
-  description: "سيستم مدیریت procesos مزرعه درودي",
+  title: "مزرعه درودی | سیستم مدیریت عملیات",
+  description: "سیستم یکپارچه مدیریت سردخانه، گلخانه، توزیع و فروش مزرعه درودی",
 };
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 5,
-      retry: 1,
-    },
-  },
-});
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
-    <html lang="fa" dir="rtl" className={`${vazirmatn.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-background text-foreground">
-        <DirectionProvider dir="rtl">
-          <QueryClientProvider client={queryClient}>
-            {children}
-            {/* RTL-positioned toasts anchored at the logical end side (left in RTL) */}
-            <Sonner richColors position="bottom-left" />
-          </QueryClientProvider>
-        </DirectionProvider>
+    <html lang="fa" dir="rtl" className="h-full antialiased">
+      <body
+        className={`${vazirmatn.className} ${vazirmatn.variable} min-h-full flex flex-col bg-background text-foreground font-sans`}
+      >
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
