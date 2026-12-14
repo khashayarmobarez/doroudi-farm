@@ -32,6 +32,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useFarmEvents } from "@/hooks/useFarmData";
+import { useTehranToday } from "@/hooks/useTehranToday";
 import {
   EVENT_KIND_LABELS,
   getColdStorageBalance,
@@ -44,7 +45,6 @@ import type { EventKind } from "@/lib/domain/types";
 import {
   formatPersianNumber,
   formatToman,
-  getTehranTodayIso,
   isoToJalali,
 } from "@/lib/format/persian";
 import { HarvestVsSalesChart } from "./HarvestVsSalesChart";
@@ -76,14 +76,18 @@ function DashboardSkeleton() {
 
 export function DashboardView() {
   const { data: events = [], isLoading, isError, error } = useFarmEvents();
-  const todayIso = useMemo(() => getTehranTodayIso(), []);
+  const todayIso = useTehranToday();
 
   const summary = useMemo(() => {
     const cold = getColdStorageBalance(events);
     const greenhouse = getGreenhouseSummary(events);
     const distribution = getDistributionBalance(events);
-    const sales30dRevenue = getPeriodSalesRevenue(events, 30, todayIso);
-    const overdue = getOverdueReceivablesSummary(events, todayIso);
+    const sales30dRevenue = todayIso
+      ? getPeriodSalesRevenue(events, 30, todayIso)
+      : 0;
+    const overdue = todayIso
+      ? getOverdueReceivablesSummary(events, todayIso)
+      : { count: 0, totalAmount: 0 };
     const recent = events.slice(0, 5);
 
     return {
@@ -96,7 +100,7 @@ export function DashboardView() {
     };
   }, [events, todayIso]);
 
-  if (isLoading) {
+  if (isLoading || !todayIso) {
     return <DashboardSkeleton />;
   }
 
@@ -210,6 +214,7 @@ export function DashboardView() {
             </div>
             <Button
               render={<Link href="/sales?filter=overdue" />}
+              nativeButton={false}
               size="sm"
               className="min-h-[44px] shrink-0 bg-stage-overdue text-white hover:bg-stage-overdue/90"
             >
@@ -320,6 +325,7 @@ export function DashboardView() {
           </div>
           <Button
             render={<Link href="/reports" />}
+            nativeButton={false}
             variant="outline"
             size="sm"
             className="min-h-[40px] gap-1.5 text-xs"

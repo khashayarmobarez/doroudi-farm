@@ -38,6 +38,7 @@ import {
   useCultivars,
   useFarmEvents,
 } from "@/hooks/useFarmData";
+import { useTehranToday } from "@/hooks/useTehranToday";
 import { getAllowedOperations } from "@/lib/auth/permissions";
 import {
   calculateCommission,
@@ -59,7 +60,6 @@ import type {
 import {
   formatPersianNumber,
   formatToman,
-  getTehranTodayIso,
   isoToJalali,
   parsePersianInt,
 } from "@/lib/format/persian";
@@ -115,7 +115,7 @@ function OperationFormContent({
   onSuccess: () => void;
 }) {
   const { user } = useAuth();
-  const todayIso = useMemo(() => getTehranTodayIso(), []);
+  const todayIso = useTehranToday();
   const { data: events = [] } = useFarmEvents();
   const { data: cultivars = [] } = useCultivars();
   const createMutation = useCreateFarmEvent();
@@ -289,7 +289,7 @@ function OperationFormContent({
         : {}),
     };
 
-    const validation = validateNewEvent(input, events, todayIso);
+    const validation = validateNewEvent(input, events, todayIso || undefined);
     if (!validation.valid) {
       const fieldMap: Record<string, keyof OperationFormValues> = {
         qty: "qtyInput",

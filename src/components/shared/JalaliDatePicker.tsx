@@ -13,9 +13,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useTehranToday } from "@/hooks/useTehranToday";
 import {
   formatPersianNumber,
-  getTehranTodayIso,
   isoToJalali,
   jalaliToIso,
   toAsciiDigits,
@@ -45,21 +45,13 @@ interface JalaliParts {
 }
 
 function isoToJalaliParts(iso: string): JalaliParts {
+  if (!iso) {
+    return { year: 1405, month: 1, day: 1 };
+  }
   const formatted = toAsciiDigits(isoToJalali(iso, "numeric"));
   const match = /^(\d{4})\/(\d{2})\/(\d{2})$/.exec(formatted);
   if (!match) {
-    const todayFormatted = toAsciiDigits(
-      isoToJalali(getTehranTodayIso(), "numeric")
-    );
-    const fallbackMatch = /^(\d{4})\/(\d{2})\/(\d{2})$/.exec(todayFormatted);
-    if (!fallbackMatch) {
-      return { year: 1405, month: 9, day: 23 };
-    }
-    return {
-      year: Number.parseInt(fallbackMatch[1], 10),
-      month: Number.parseInt(fallbackMatch[2], 10),
-      day: Number.parseInt(fallbackMatch[3], 10),
-    };
+    return { year: 1405, month: 1, day: 1 };
   }
   return {
     year: Number.parseInt(match[1], 10),
@@ -122,7 +114,7 @@ export function JalaliDatePicker({
   disabled = false,
   ariaInvalid = false,
 }: JalaliDatePickerProps) {
-  const todayIso = useMemo(() => getTehranTodayIso(), []);
+  const todayIso = useTehranToday();
   const effectiveIso = value || todayIso;
 
   const [open, setOpen] = useState(false);
@@ -153,7 +145,7 @@ export function JalaliDatePicker({
   };
 
   const isIsoAllowed = (iso: string): boolean => {
-    if (disableFuture && iso > todayIso) {
+    if (disableFuture && todayIso && iso > todayIso) {
       return false;
     }
     if (minIso && iso < minIso) {
@@ -181,7 +173,7 @@ export function JalaliDatePicker({
       setInputError("تاریخ شمسی نامعتبر است.");
       return;
     }
-    if (disableFuture && iso > todayIso) {
+    if (disableFuture && todayIso && iso > todayIso) {
       setInputError("تاریخ نمی‌تواند در آینده باشد.");
       return;
     }
@@ -353,7 +345,7 @@ export function JalaliDatePicker({
                 type="button"
                 variant="ghost"
                 size="sm"
-                disabled={!isIsoAllowed(todayIso)}
+                disabled={!todayIso || !isIsoAllowed(todayIso)}
                 onClick={() => {
                   onChange(todayIso);
                   setEditingText(null);

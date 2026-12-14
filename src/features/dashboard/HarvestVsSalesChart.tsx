@@ -19,12 +19,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useTehranToday } from "@/hooks/useTehranToday";
 import { getHarvestVsSalesChartBuckets } from "@/lib/domain/ledger";
 import type { FarmEvent, HarvestVsSalesBucket } from "@/lib/domain/types";
 import {
   formatPersianNumber,
   formatToman,
-  getTehranTodayIso,
   isoToJalali,
 } from "@/lib/format/persian";
 
@@ -90,10 +90,11 @@ function PersianChartTooltip({
 
 export function HarvestVsSalesChart({ events }: { events: FarmEvent[] }) {
   const [period, setPeriod] = useState<ChartPeriod>(30);
-  const todayIso = useMemo(() => getTehranTodayIso(), []);
+  const todayIso = useTehranToday();
 
   const buckets = useMemo(
-    () => getHarvestVsSalesChartBuckets(events, period, todayIso),
+    () =>
+      todayIso ? getHarvestVsSalesChartBuckets(events, period, todayIso) : [],
     [events, period, todayIso]
   );
 

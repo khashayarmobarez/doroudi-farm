@@ -3,14 +3,15 @@
 import { useMemo, useState } from "react";
 import {
   createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getSortedRowModel,
+  createSortedRowModel,
+  rowSortingFeature,
+  sortFns,
+  tableFeatures,
+  useTable,
   type SortingState,
-  useReactTable,
 } from "@tanstack/react-table";
 import {
+  ArrowUpDownIcon,
   ChevronDownIcon,
   ChevronUpIcon,
   HistoryIcon,
@@ -58,7 +59,77 @@ interface ResponsiveEventListProps {
   emptyMessage?: string;
 }
 
-const columnHelper = createColumnHelper<FarmEvent>();
+const features = tableFeatures({
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns,
+});
+
+const columnHelper = createColumnHelper<typeof features, FarmEvent>();
+
+const columns = columnHelper.columns([
+  columnHelper.accessor("kind", {
+    header: "عملیات",
+    cell: (info) => {
+      const kind = info.getValue();
+      return (
+        <Badge variant="outline" className={KIND_BADGE_CLASSES[kind]}>
+          {EVENT_KIND_LABELS[kind]}
+        </Badge>
+      );
+    },
+  }),
+  columnHelper.accessor("model", {
+    header: "رقم",
+    cell: (info) => (
+      <span className="font-semibold text-foreground">{info.getValue()}</span>
+    ),
+  }),
+  columnHelper.accessor("qty", {
+    header: "تعداد",
+    cell: (info) => {
+      const ev = info.row.original;
+      return (
+        <span className="font-semibold tabular-nums text-foreground">
+          {formatPersianNumber(info.getValue())} {getEventUnit(ev.kind)}
+        </span>
+      );
+    },
+  }),
+  columnHelper.accessor("day", {
+    header: "تاریخ شمسی",
+    cell: (info) => (
+      <span className="tabular-nums text-muted-foreground">
+        {isoToJalali(info.getValue())}
+      </span>
+    ),
+  }),
+  columnHelper.display({
+    id: "details",
+    header: "توضیحات / سری مرجع",
+    enableSorting: false,
+    cell: (info) => {
+      const ev = info.row.original;
+      const parts: string[] = [];
+      if (ev.batch !== null && ev.batch !== undefined && ev.batch !== "") {
+        parts.push(`سری مرجع: #${ev.batch}`);
+      }
+      if (ev.customer) {
+        parts.push(
+          `${ev.customer}${ev.price ? ` (${formatToman(ev.qty * ev.price)})` : ""}`
+        );
+      }
+      if (ev.note) {
+        parts.push(ev.note);
+      }
+      return (
+        <span className="block max-w-[280px] truncate text-xs text-muted-foreground tabular-nums">
+          {parts.length > 0 ? parts.join(" • ") : "—"}
+        </span>
+      );
+    },
+  }),
+]);
 
 export function ResponsiveEventList({
   events,
@@ -105,83 +176,12 @@ export function ResponsiveEventList({
     return Array.from(new Set(events.map((e) => e.kind)));
   }, [allowedKinds, events]);
 
-  const columns = useMemo(
-    () => [
-      columnHelper.accessor("kind", {
-        header: "عملیات",
-        cell: (info) => {
-          const kind = info.getValue();
-          return (
-            <Badge variant="outline" className={KIND_BADGE_CLASSES[kind]}>
-              {EVENT_KIND_LABELS[kind]}
-            </Badge>
-          );
-        },
-      }),
-      columnHelper.accessor("model", {
-        header: "رقم",
-        cell: (info) => (
-          <span className="font-semibold text-foreground">
-            {info.getValue()}
-          </span>
-        ),
-      }),
-      columnHelper.accessor("qty", {
-        header: "تعداد",
-        cell: (info) => {
-          const ev = info.row.original;
-          return (
-            <span className="font-semibold tabular-nums text-foreground">
-              {formatPersianNumber(info.getValue())} {getEventUnit(ev.kind)}
-            </span>
-          );
-        },
-      }),
-      columnHelper.accessor("day", {
-        header: "تاریخ شمسی",
-        cell: (info) => (
-          <span className="tabular-nums text-muted-foreground">
-            {isoToJalali(info.getValue())}
-          </span>
-        ),
-      }),
-      columnHelper.display({
-        id: "details",
-        header: "توضیحات / سری مرجع",
-        cell: (info) => {
-          const ev = info.row.original;
-          const parts: string[] = [];
-          if (ev.batch !== null && ev.batch !== undefined && ev.batch !== "") {
-            parts.push(`سری مرجع: #${ev.batch}`);
-          }
-          if (ev.customer) {
-            parts.push(
-              `${ev.customer}${ev.price ? ` (${formatToman(ev.qty * ev.price)})` : ""}`
-            );
-          }
-          if (ev.note) {
-            parts.push(ev.note);
-          }
-          return (
-            <span className="block max-w-[280px] truncate text-xs text-muted-foreground tabular-nums">
-              {parts.length > 0 ? parts.join(" • ") : "—"}
-            </span>
-          );
-        },
-      }),
-    ],
-    []
-  );
-
-  // eslint-disable-next-line react-hooks/incompatible-library
-  const table = useReactTable({
-    data: scopedEvents,
+  const table = useTable({
+    features,
     columns,
+    data: scopedEvents,
     state: { sorting },
     onSortingChange: setSorting,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
   });
 
   const toggleExpanded = (id: string) => {
@@ -224,7 +224,7 @@ export function ResponsiveEventList({
               value={kindFilter}
               onValueChange={(val) => setKindFilter(val ?? "all")}
             >
-              <SelectTrigger className="min-h-[44px] w-full sm:w-52 text-start">
+              <SelectTrigger className="min-h-[44px] w-full text-start sm:w-52">
                 <SelectValue>
                   {kindFilter === "all"
                     ? "همه عملیات‌ها"
@@ -368,7 +368,7 @@ export function ResponsiveEventList({
               })}
             </div>
 
-            {/* Desktop (>= 768px): @tanstack/react-table */}
+            {/* Desktop (>= 768px): @tanstack/react-table v9 */}
             <div className="hidden md:block">
               <Table>
                 <TableHeader>
@@ -376,17 +376,17 @@ export function ResponsiveEventList({
                     <TableRow key={headerGroup.id}>
                       {headerGroup.headers.map((header) => (
                         <TableHead key={header.id} className="text-start">
-                          {header.isPlaceholder ? null : (
+                          {header.isPlaceholder ? null : header.column.getCanSort() ? (
                             <button
                               type="button"
                               onClick={header.column.getToggleSortingHandler()}
                               className="inline-flex items-center gap-1 font-medium hover:text-primary"
                             >
-                              {flexRender(
-                                header.column.columnDef.header,
-                                header.getContext()
-                              )}
+                              <table.FlexRender header={header} />
+                              <ArrowUpDownIcon className="size-3.5 text-muted-foreground" />
                             </button>
+                          ) : (
+                            <table.FlexRender header={header} />
                           )}
                         </TableHead>
                       ))}
@@ -396,12 +396,9 @@ export function ResponsiveEventList({
                 <TableBody>
                   {table.getRowModel().rows.map((row) => (
                     <TableRow key={row.id}>
-                      {row.getVisibleCells().map((cell) => (
+                      {row.getAllCells().map((cell) => (
                         <TableCell key={cell.id}>
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext()
-                          )}
+                          <table.FlexRender cell={cell} />
                         </TableCell>
                       ))}
                     </TableRow>

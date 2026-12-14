@@ -16,12 +16,12 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { useSettleSale } from "@/hooks/useFarmData";
+import { useTehranToday } from "@/hooks/useTehranToday";
 import { isOverdue, validateSettlement } from "@/lib/domain/ledger";
 import type { FarmEvent } from "@/lib/domain/types";
 import {
   formatPersianNumber,
   formatToman,
-  getTehranTodayIso,
   isoToJalali,
 } from "@/lib/format/persian";
 
@@ -38,7 +38,7 @@ function SettleInvoiceBody({
   saleEvent: FarmEvent;
   onClose: () => void;
 }) {
-  const todayIso = getTehranTodayIso();
+  const todayIso = useTehranToday();
   const [settleDay, setSettleDay] = useState(todayIso);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const settleMutation = useSettleSale();
@@ -50,7 +50,11 @@ function SettleInvoiceBody({
     e.preventDefault();
     setErrorMsg(null);
 
-    const validation = validateSettlement(saleEvent, settleDay, todayIso);
+    const validation = validateSettlement(
+      saleEvent,
+      settleDay,
+      todayIso || undefined
+    );
     if (!validation.valid) {
       setErrorMsg(validation.error);
       return;

@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { useWithdrawCommission } from "@/hooks/useFarmData";
+import { useTehranToday } from "@/hooks/useTehranToday";
 import {
   calculateCommission,
   getCommissionRate,
@@ -26,7 +27,6 @@ import type { FarmEvent } from "@/lib/domain/types";
 import {
   formatPersianNumber,
   formatToman,
-  getTehranTodayIso,
   isoToJalali,
 } from "@/lib/format/persian";
 
@@ -43,7 +43,7 @@ function WithdrawCommissionBody({
   saleEvent: FarmEvent;
   onClose: () => void;
 }) {
-  const todayIso = getTehranTodayIso();
+  const todayIso = useTehranToday();
   const [withdrawDay, setWithdrawDay] = useState(todayIso);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const withdrawMutation = useWithdrawCommission();
@@ -63,7 +63,7 @@ function WithdrawCommissionBody({
     const validation = validateCommissionWithdrawal(
       saleEvent,
       withdrawDay,
-      todayIso
+      todayIso || undefined
     );
     if (!validation.valid) {
       setErrorMsg(validation.error);
