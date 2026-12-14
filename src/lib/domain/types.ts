@@ -156,3 +156,19 @@ export interface HarvestVsSalesBucket {
   soldStems: number;
   revenueAmount: number;
 }
+
+export interface TransferBatchStatus {
+  batchEvent: FarmEvent;
+  plantedQty: number;
+  remainingQty: number;
+  progressPct: number;
+  plantEvents: FarmEvent[];
+}
+
+export interface PlantBatchStatus {
+  batchEvent: FarmEvent;
+  sourceTransfer: FarmEvent | null;
+  harvestedStems: number;
+  yieldPct: number;
+  harvestEvents: FarmEvent[];
+}

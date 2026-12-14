@@ -18,7 +18,9 @@ import type {
   HarvestVsSalesBucket,
   InvoiceStatus,
   OverdueReceivablesSummary,
+  PlantBatchStatus,
   SellerCommissionLedgerRow,
+  TransferBatchStatus,
   ValidationResult,
 } from "./types";
 
@@ -335,6 +337,106 @@ export function getRemainingTransferBatchQty(
   }
 
   return Math.max(0, transfer.qty - plantedQty);
+}
+
+/**
+ * Computes active transfer and plant batch summaries for the Greenhouse view.
+ */
+export function getGreenhouseBatchSummaries(events: FarmEvent[]): {
+  transferBatches: TransferBatchStatus[];
+  plantBatches: PlantBatchStatus[];
+} {
+  const transfers = events.filter((ev) => ev.kind === "transfer");
+  const plants = events.filter((ev) => ev.kind === "plant");
+  const harvests = events.filter((ev) => ev.kind === "harvest");
+
+  const transferBatches: TransferBatchStatus[] = transfers.map((transfer) => {
+    const linkedPlants = plants.filter((p) => matchesBatchRef(p.batch, transfer));
+    const plantedQty = linkedPlants.reduce((sum, p) => sum + p.qty, 0);
+    const remainingQty = Math.max(0, transfer.qty - plantedQty);
+    const progressPct =
+      transfer.qty > 0
+        ? Math.min(100, Math.round((plantedQty / transfer.qty) * 100))
+        : 0;
+
+    return {
+      batchEvent: transfer,
+      plantedQty,
+      remainingQty,
+      progressPct,
+      plantEvents: linkedPlants,
+    };
+  });
+
+  const plantBatches: PlantBatchStatus[] = plants.map((plant) => {
+    const sourceTransfer =
+      transfers.find((t) => matchesBatchRef(plant.batch, t)) ?? null;
+    const linkedHarvests = harvests.filter((h) => matchesBatchRef(h.batch, plant));
+    const harvestedStems = linkedHarvests.reduce((sum, h) => sum + h.qty, 0);
+    const yieldPct =
+      plant.qty > 0 ? Math.round((harvestedStems / plant.qty) * 100) : 0;
+
+    return {
+      batchEvent: plant,
+      sourceTransfer,
+      harvestedStems,
+      yieldPct,
+      harvestEvents: linkedHarvests,
+    };
+  });
+
+  return { transferBatches, plantBatches };
+}
+
+/**
+ * Returns the full chronological traceability timeline for a transfer or plant batch.
+ */
+export function getBatchTraceabilityTimeline(
+  events: FarmEvent[],
+  batchId: string
+): FarmEvent[] {
+  const target = events.find((ev) => ev.id === batchId);
+  if (!target) {
+    return [];
+  }
+
+  const related = new Map<string, FarmEvent>();
+  related.set(target.id, target);
+
+  if (target.kind === "transfer") {
+    const linkedPlants = events.filter(
+      (ev) => ev.kind === "plant" && matchesBatchRef(ev.batch, target)
+    );
+    for (const p of linkedPlants) {
+      related.set(p.id, p);
+      const linkedHarvests = events.filter(
+        (ev) => ev.kind === "harvest" && matchesBatchRef(ev.batch, p)
+      );
+      for (const h of linkedHarvests) {
+        related.set(h.id, h);
+      }
+    }
+  } else if (target.kind === "plant") {
+    const sourceTransfer = events.find(
+      (ev) => ev.kind === "transfer" && matchesBatchRef(target.batch, ev)
+    );
+    if (sourceTransfer) {
+      related.set(sourceTransfer.id, sourceTransfer);
+    }
+    const linkedHarvests = events.filter(
+      (ev) => ev.kind === "harvest" && matchesBatchRef(ev.batch, target)
+    );
+    for (const h of linkedHarvests) {
+      related.set(h.id, h);
+    }
+  }
+
+  return Array.from(related.values()).sort((a, b) => {
+    if (a.day !== b.day) {
+      return a.day.localeCompare(b.day);
+    }
+    return (a.seq ?? 0) - (b.seq ?? 0);
+  });
 }
 
 /**

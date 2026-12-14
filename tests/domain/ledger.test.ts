@@ -3,11 +3,13 @@ import {
   buildCsvReport,
   calculateCommission,
   DEFAULT_CULTIVARS,
+  getBatchTraceabilityTimeline,
   getColdStorageBalance,
   getCommissionRate,
   getCommissionStatus,
   getCultivarList,
   getDistributionBalance,
+  getGreenhouseBatchSummaries,
   getGreenhouseSummary,
   getHarvestVsSalesChartBuckets,
   getInvoiceStatus,
@@ -624,5 +626,37 @@ describe("Dashboard analytics aggregations", () => {
     expect(buckets30d).toHaveLength(6);
     const totalSold30d = buckets30d.reduce((sum, b) => sum + b.soldStems, 0);
     expect(totalSold30d).toBe(150);
+  });
+
+  it("builds greenhouse batch summaries and batch traceability timelines", () => {
+    const events = makeBaseEvents();
+    const { transferBatches, plantBatches } =
+      getGreenhouseBatchSummaries(events);
+
+    expect(transferBatches).toHaveLength(1);
+    expect(transferBatches[0].plantedQty).toBe(250);
+    expect(transferBatches[0].remainingQty).toBe(150);
+    expect(transferBatches[0].progressPct).toBe(63);
+
+    expect(plantBatches).toHaveLength(1);
+    expect(plantBatches[0].harvestedStems).toBe(200);
+    expect(plantBatches[0].yieldPct).toBe(80);
+    expect(plantBatches[0].sourceTransfer?.id).toBe("ev-trn-1");
+
+    const fromTransfer = getBatchTraceabilityTimeline(events, "ev-trn-1");
+    expect(fromTransfer.map((e) => e.id)).toEqual([
+      "ev-trn-1",
+      "ev-plt-1",
+      "ev-hrv-1",
+    ]);
+
+    const fromPlant = getBatchTraceabilityTimeline(events, "ev-plt-1");
+    expect(fromPlant.map((e) => e.id)).toEqual([
+      "ev-trn-1",
+      "ev-plt-1",
+      "ev-hrv-1",
+    ]);
+
+    expect(getBatchTraceabilityTimeline(events, "missing")).toEqual([]);
   });
 });
