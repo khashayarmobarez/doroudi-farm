@@ -142,3 +142,17 @@ export interface SellerCommissionLedgerRow {
   totalCommission: number;
   salesCount: number;
 }
+
+export interface OverdueReceivablesSummary {
+  count: number;
+  totalAmount: number;
+}
+
+export interface HarvestVsSalesBucket {
+  startDay: string;
+  endDay: string;
+  jalaliLabel: string;
+  harvestStems: number;
+  soldStems: number;
+  revenueAmount: number;
+}

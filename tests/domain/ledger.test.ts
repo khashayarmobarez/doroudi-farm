@@ -9,7 +9,10 @@ import {
   getCultivarList,
   getDistributionBalance,
   getGreenhouseSummary,
+  getHarvestVsSalesChartBuckets,
   getInvoiceStatus,
+  getOverdueReceivablesSummary,
+  getPeriodSalesRevenue,
   getRemainingTransferBatchQty,
   getSellerCommissionLedger,
   getSettledDay,
@@ -543,5 +546,83 @@ describe("CSV export & formula escaping", () => {
     expect(csv).toContain("'-1+1");
     expect(csv).toContain("نقدی");
     expect(csv).toContain("تسویه‌شده");
+  });
+});
+
+describe("Dashboard analytics aggregations", () => {
+  it("computes overdue receivables summary, period sales revenue, and chart buckets", () => {
+    const events: FarmEvent[] = [
+      {
+        id: "h-1",
+        kind: "harvest",
+        model: "سوربون",
+        qty: 300,
+        day: "2026-12-10",
+      },
+      {
+        id: "h-today",
+        kind: "harvest",
+        model: "سوربون",
+        qty: 150,
+        day: TODAY,
+      },
+      {
+        id: "s-overdue-1",
+        kind: "sale",
+        model: "سوربون",
+        qty: 100,
+        day: "2026-12-01",
+        customer: "الف",
+        customer_type: "final",
+        seller: "علی",
+        payment: "credit",
+        price: 50000,
+        cheque: "no",
+        due_day: "2026-12-10",
+      },
+      {
+        id: "s-overdue-2",
+        kind: "sale",
+        model: "کازابلانکا",
+        qty: 50,
+        day: "2026-12-05",
+        customer: "ب",
+        customer_type: "broker",
+        seller: "سارا",
+        payment: "credit",
+        price: 60000,
+        cheque: "yes",
+        due_day: "2026-12-12",
+      },
+      {
+        id: "s-old-outside-30d",
+        kind: "sale",
+        model: "سوربون",
+        qty: 10,
+        day: "2026-11-01",
+        customer: "ج",
+        customer_type: "final",
+        seller: "علی",
+        payment: "cash",
+        price: 40000,
+        settled_day: "2026-11-01",
+      },
+    ];
+
+    const overdue = getOverdueReceivablesSummary(events, TODAY);
+    expect(overdue).toEqual({ count: 2, totalAmount: 8000000 });
+
+    const revenue30d = getPeriodSalesRevenue(events, 30, TODAY);
+    expect(revenue30d).toBe(8000000);
+
+    const buckets7d = getHarvestVsSalesChartBuckets(events, 7, TODAY);
+    expect(buckets7d).toHaveLength(7);
+    const totalHarvest7d = buckets7d.reduce((sum, b) => sum + b.harvestStems, 0);
+    expect(totalHarvest7d).toBe(450);
+
+    const buckets30d = getHarvestVsSalesChartBuckets(events, 30, TODAY);
+    expect(buckets30d).toHaveLength(6);
+    const totalSold30d = buckets30d.reduce((sum, b) => sum + b.soldStems, 0);
+    expect(totalSold30d).toBe(150);
   });
 });

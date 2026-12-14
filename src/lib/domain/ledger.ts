@@ -15,7 +15,9 @@ import type {
   FarmEvent,
   GreenhouseModelRow,
   GreenhouseSummary,
+  HarvestVsSalesBucket,
   InvoiceStatus,
+  OverdueReceivablesSummary,
   SellerCommissionLedgerRow,
   ValidationResult,
 } from "./types";
@@ -697,6 +699,112 @@ export function getCommissionStatus(event: FarmEvent): CommissionStatus {
     return "available";
   }
   return "pending_settlement";
+}
+
+function shiftIsoDays(baseIso: string, deltaDays: number): string {
+  const parsed = parseIsoDate(baseIso);
+  if (!parsed) {
+    return baseIso;
+  }
+  const dt = new Date(
+    Date.UTC(parsed.year, parsed.month - 1, parsed.day + deltaDays, 12, 0, 0)
+  );
+  return dt.toISOString().slice(0, 10);
+}
+
+/**
+ * Summarizes count and total Toman amount of overdue credit invoices.
+ */
+export function getOverdueReceivablesSummary(
+  events: FarmEvent[],
+  todayIso: string = getTehranTodayIso()
+): OverdueReceivablesSummary {
+  let count = 0;
+  let totalAmount = 0;
+
+  for (const ev of events) {
+    if (!isOverdue(ev, todayIso)) {
+      continue;
+    }
+    count += 1;
+    totalAmount += ev.qty * (ev.price ?? 0);
+  }
+
+  return { count, totalAmount };
+}
+
+/**
+ * Computes total Toman sales revenue over the last `periodDays` days inclusive of `todayIso`.
+ */
+export function getPeriodSalesRevenue(
+  events: FarmEvent[],
+  periodDays: number = 30,
+  todayIso: string = getTehranTodayIso()
+): number {
+  const safePeriod = periodDays > 0 ? periodDays : 30;
+  const sinceIso = shiftIsoDays(todayIso, 1 - safePeriod);
+  let total = 0;
+
+  for (const ev of events) {
+    if (ev.kind !== "sale") {
+      continue;
+    }
+    if (ev.day >= sinceIso && ev.day <= todayIso) {
+      total += ev.qty * (ev.price ?? 0);
+    }
+  }
+
+  return total;
+}
+
+/**
+ * Aggregates harvested vs. sold stems and revenue into chronological Jalali buckets.
+ */
+export function getHarvestVsSalesChartBuckets(
+  events: FarmEvent[],
+  periodDays: 7 | 30 | 90 = 30,
+  todayIso: string = getTehranTodayIso()
+): HarvestVsSalesBucket[] {
+  const groups = periodDays === 7 ? 7 : 6;
+  const buckets: HarvestVsSalesBucket[] = [];
+
+  for (let i = 0; i < groups; i++) {
+    const startOffset = 1 - periodDays + Math.floor((i * periodDays) / groups);
+    const endOffset =
+      1 - periodDays + Math.floor(((i + 1) * periodDays) / groups);
+    const startDay = shiftIsoDays(todayIso, startOffset);
+    const endDay = shiftIsoDays(todayIso, endOffset);
+
+    let harvestStems = 0;
+    let soldStems = 0;
+    let revenueAmount = 0;
+
+    for (const ev of events) {
+      if (ev.day < startDay || ev.day >= endDay) {
+        continue;
+      }
+      if (ev.kind === "harvest") {
+        harvestStems += ev.qty;
+      } else if (ev.kind === "sale") {
+        soldStems += ev.qty;
+        revenueAmount += ev.qty * (ev.price ?? 0);
+      }
+    }
+
+    const jalaliFull = isoToJalali(startDay, "short");
+    const jalaliLabel = jalaliFull.replace(/\s+\S+$/, "") || isoToJalali(startDay);
+
+    buckets.push({
+      startDay,
+      endDay,
+      jalaliLabel,
+      harvestStems,
+      soldStems,
+      revenueAmount,
+    });
+  }
+
+  return buckets;
 }
 
 /**
