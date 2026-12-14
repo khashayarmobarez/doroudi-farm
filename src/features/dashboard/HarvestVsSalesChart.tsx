@@ -28,7 +28,7 @@ import {
   isoToJalali,
 } from "@/lib/format/persian";
 
-type ChartPeriod = 7 | 30 | 90;
+export type ChartPeriod = 7 | 30 | 90;
 
 const PERIOD_OPTIONS: { value: ChartPeriod; label: string }[] = [
   { value: 7, label: "۷ روز" },
@@ -88,8 +88,24 @@ function PersianChartTooltip({
   );
 }
 
-export function HarvestVsSalesChart({ events }: { events: FarmEvent[] }) {
-  const [period, setPeriod] = useState<ChartPeriod>(30);
+export function HarvestVsSalesChart({
+  events,
+  period: controlledPeriod,
+  onPeriodChange,
+}: {
+  events: FarmEvent[];
+  period?: ChartPeriod;
+  onPeriodChange?: (period: ChartPeriod) => void;
+}) {
+  const [internalPeriod, setInternalPeriod] = useState<ChartPeriod>(30);
+  const period = controlledPeriod ?? internalPeriod;
+  const setPeriod = (next: ChartPeriod) => {
+    if (onPeriodChange) {
+      onPeriodChange(next);
+    } else {
+      setInternalPeriod(next);
+    }
+  };
   const todayIso = useTehranToday();
 
   const buckets = useMemo(

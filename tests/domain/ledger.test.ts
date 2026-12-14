@@ -3,17 +3,20 @@ import {
   buildCsvReport,
   calculateCommission,
   DEFAULT_CULTIVARS,
+  filterEventsByPeriod,
   getBatchTraceabilityTimeline,
   getColdStorageBalance,
   getCommissionRate,
   getCommissionStatus,
   getCultivarList,
+  getCultivarReportSummary,
   getDistributionBalance,
   getGreenhouseBatchSummaries,
   getGreenhouseSummary,
   getHarvestVsSalesChartBuckets,
   getInvoiceStatus,
   getOverdueReceivablesSummary,
+  getPaymentSummary,
   getPeriodSalesRevenue,
   getRemainingTransferBatchQty,
   getSellerCommissionLedger,
@@ -658,5 +661,98 @@ describe("Dashboard analytics aggregations", () => {
     ]);
 
     expect(getBatchTraceabilityTimeline(events, "missing")).toEqual([]);
+  });
+
+  it("computes payment summary, cultivar report summary, period filter, and seller filter", () => {
+    const events: FarmEvent[] = [
+      {
+        id: "h-1",
+        kind: "harvest",
+        model: "سوربون",
+        qty: 500,
+        day: "2026-12-10",
+      },
+      {
+        id: "s-cash",
+        kind: "sale",
+        model: "سوربون",
+        qty: 100,
+        day: "2026-12-12",
+        customer: "الف",
+        customer_type: "final",
+        seller: "علی",
+        payment: "cash",
+        price: 50000,
+        settled_day: "2026-12-12",
+      },
+      {
+        id: "s-credit",
+        kind: "sale",
+        model: "کازابلانکا",
+        qty: 200,
+        day: "2026-12-13",
+        customer: "ب",
+        customer_type: "broker",
+        seller: "سارا",
+        payment: "credit",
+        price: 60000,
+        cheque: "yes",
+        due_day: "2026-12-20",
+      },
+      {
+        id: "s-old",
+        kind: "sale",
+        model: "سوربون",
+        qty: 50,
+        day: "2026-10-01",
+        customer: "ج",
+        customer_type: "final",
+        seller: "علی",
+        payment: "cash",
+        price: 40000,
+        settled_day: "2026-10-01",
+      },
+    ];
+
+    const scoped30 = filterEventsByPeriod(events, 30, TODAY);
+    expect(scoped30.map((e) => e.id)).toEqual(["h-1", "s-cash", "s-credit"]);
+
+    const payAll = getPaymentSummary(events);
+    expect(payAll.cash).toEqual({
+      payment: "cash",
+      count: 2,
+      stems: 150,
+      totalAmount: 7000000,
+    });
+    expect(payAll.credit).toEqual({
+      payment: "credit",
+      count: 1,
+      stems: 200,
+      totalAmount: 12000000,
+    });
+
+    const pay30 = getPaymentSummary(events, 30, TODAY);
+    expect(pay30.cash.count).toBe(1);
+    expect(pay30.cash.totalAmount).toBe(5000000);
+
+    const byCultivar = getCultivarReportSummary(events, 30, TODAY);
+    expect(byCultivar).toEqual([
+      {
+        model: "سوربون",
+        harvestStems: 500,
+        soldStems: 100,
+        revenue: 5000000,
+      },
+      {
+        model: "کازابلانکا",
+        harvestStems: 0,
+        soldStems: 200,
+        revenue: 12000000,
+      },
+    ]);
+
+    const onlyAli = getSellerCommissionLedger(events, "علی");
+    expect(onlyAli).toHaveLength(1);
+    expect(onlyAli[0].seller).toBe("علی");
   });
 });

@@ -172,3 +172,22 @@ export interface PlantBatchStatus {
   yieldPct: number;
   harvestEvents: FarmEvent[];
 }
+
+export interface PaymentBreakdownBucket {
+  payment: PaymentType;
+  count: number;
+  stems: number;
+  totalAmount: number;
+}
+
+export interface PaymentBreakdownSummary {
+  cash: PaymentBreakdownBucket;
+  credit: PaymentBreakdownBucket;
+}
+
+export interface CultivarReportRow {
+  model: string;
+  harvestStems: number;
+  soldStems: number;
+  revenue: number;
+}

@@ -8,6 +8,7 @@ import type {
   ColdStorageModelRow,
   CommissionStatus,
   CreateEventInput,
+  CultivarReportRow,
   CustomerType,
   DistributionBalanceSummary,
   DistributionModelRow,
@@ -18,6 +19,7 @@ import type {
   HarvestVsSalesBucket,
   InvoiceStatus,
   OverdueReceivablesSummary,
+  PaymentBreakdownSummary,
   PlantBatchStatus,
   SellerCommissionLedgerRow,
   TransferBatchStatus,
@@ -910,12 +912,102 @@ export function getHarvestVsSalesChartBuckets(
 }
 
 /**
+ * Filters events to those within the last `periodDays` days inclusive of `todayIso`.
+ */
+export function filterEventsByPeriod(
+  events: FarmEvent[],
+  periodDays: number,
+  todayIso: string = getTehranTodayIso()
+): FarmEvent[] {
+  const safePeriod = periodDays > 0 ? periodDays : 30;
+  const sinceIso = shiftIsoDays(todayIso, 1 - safePeriod);
+  return events.filter((ev) => ev.day >= sinceIso && ev.day <= todayIso);
+}
+
+/**
+ * Summarizes cash vs. credit sales count, stems, and Toman revenue.
+ */
+export function getPaymentSummary(
+  events: FarmEvent[],
+  periodDays?: number,
+  todayIso: string = getTehranTodayIso()
+): PaymentBreakdownSummary {
+  const scoped =
+    periodDays !== undefined
+      ? filterEventsByPeriod(events, periodDays, todayIso)
+      : events;
+
+  const summary: PaymentBreakdownSummary = {
+    cash: { payment: "cash", count: 0, stems: 0, totalAmount: 0 },
+    credit: { payment: "credit", count: 0, stems: 0, totalAmount: 0 },
+  };
+
+  for (const ev of scoped) {
+    if (ev.kind !== "sale") {
+      continue;
+    }
+    const total = ev.qty * (ev.price ?? 0);
+    if (ev.payment === "cash") {
+      summary.cash.count += 1;
+      summary.cash.stems += ev.qty;
+      summary.cash.totalAmount += total;
+    } else if (ev.payment === "credit") {
+      summary.credit.count += 1;
+      summary.credit.stems += ev.qty;
+      summary.credit.totalAmount += total;
+    }
+  }
+
+  return summary;
+}
+
+/**
+ * Aggregates harvested stems, sold stems, and revenue per cultivar for the given period.
+ */
+export function getCultivarReportSummary(
+  events: FarmEvent[],
+  periodDays: number = 30,
+  todayIso: string = getTehranTodayIso()
+): CultivarReportRow[] {
+  const scoped = filterEventsByPeriod(events, periodDays, todayIso);
+  const map = new Map<string, CultivarReportRow>();
+
+  for (const ev of scoped) {
+    if (ev.kind !== "harvest" && ev.kind !== "sale") {
+      continue;
+    }
+    const model = ev.model.trim();
+    const row = map.get(model) ?? {
+      model,
+      harvestStems: 0,
+      soldStems: 0,
+      revenue: 0,
+    };
+
+    if (ev.kind === "harvest") {
+      row.harvestStems += ev.qty;
+    } else {
+      row.soldStems += ev.qty;
+      row.revenue += ev.qty * (ev.price ?? 0);
+    }
+
+    map.set(model, row);
+  }
+
+  return Array.from(map.values()).sort((a, b) =>
+    a.model.localeCompare(b.model, "fa")
+  );
+}
+
+/**
  * Aggregates seller commission buckets across all valid sale events.
  */
 export function getSellerCommissionLedger(
-  events: FarmEvent[]
+  events: FarmEvent[],
+  sellerFilter?: string
 ): SellerCommissionLedgerRow[] {
   const map = new Map<string, SellerCommissionLedgerRow>();
+  const normalizedFilter = sellerFilter?.trim();
 
   for (const ev of events) {
     if (ev.kind !== "sale") {
@@ -924,6 +1016,9 @@ export function getSellerCommissionLedger(
     const seller = ev.seller?.trim();
     const rate = getCommissionRate(ev.customer_type);
     if (!seller || rate === 0) {
+      continue;
+    }
+    if (normalizedFilter && seller !== normalizedFilter) {
       continue;
     }
 
