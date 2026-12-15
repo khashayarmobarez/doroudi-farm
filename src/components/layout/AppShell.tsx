@@ -2,18 +2,15 @@
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
-import { PlusIcon } from "lucide-react";
-import { RouteGuard, useAuth } from "@/components/auth/AuthProvider";
-import { Button } from "@/components/ui/button";
+import { RouteGuard } from "@/components/auth/AuthProvider";
 import { OperationSheet } from "@/features/operations/OperationSheet";
-import { getAllowedOperations } from "@/lib/auth/permissions";
 import type { EventKind } from "@/lib/domain/types";
 import { BottomNav } from "./bottom-nav";
+import { DesktopTopBar } from "./desktop-top-bar";
 import { DevRoleBar } from "./DevRoleBar";
 import { MobileHeader } from "./mobile-header";
 import { getPageTitleByPath } from "./nav-items";
 import { Sidebar } from "./sidebar";
-import { UserMenu } from "./user-menu";
 
 interface OperationSheetContextValue {
   openOperation: (kind?: EventKind) => void;
@@ -44,7 +41,6 @@ export function AppShell({
   showClimatePill = true,
 }: AppShellProps) {
   const pathname = usePathname();
-  const { user } = useAuth();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [initialKind, setInitialKind] = useState<EventKind | undefined>(
     undefined
@@ -65,12 +61,11 @@ export function AppShell({
   );
 
   const resolvedTitle = title ?? getPageTitleByPath(pathname);
-  const canAddOperation = getAllowedOperations(user?.role).length > 0;
 
   return (
     <RouteGuard>
       <OperationSheetContext.Provider value={contextValue}>
-        <div className="relative isolate flex min-h-dvh w-full overflow-x-hidden bg-background">
+        <div className="relative isolate flex min-h-dvh w-full overflow-x-clip bg-background">
           {/* Slow-Breathing Botanical Mesh Aura (CSS-only, GPU-composited) */}
           <div
             aria-hidden="true"
@@ -93,27 +88,13 @@ export function AppShell({
               showClimatePill={showClimatePill}
             />
 
-            {/* Desktop sticky top bar */}
-            <header className="sticky top-0 z-30 hidden h-14 shrink-0 items-center justify-between border-b border-border/70 bg-background/85 px-6 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 md:flex">
-              <h1 className="truncate text-start text-base font-bold text-foreground">
-                {resolvedTitle}
-              </h1>
-              <div className="flex items-center gap-3">
-                {canAddOperation && (
-                  <Button
-                    type="button"
-                    onClick={() => openOperation()}
-                    className="min-h-[40px] gap-1.5"
-                  >
-                    <PlusIcon className="size-4" />
-                    <span>ثبت عملیات</span>
-                  </Button>
-                )}
-                <UserMenu />
-              </div>
-            </header>
+            {/* Desktop sticky top bar (breadcrumb, Jalali date, alert bell, contextual split action) */}
+            <DesktopTopBar
+              title={resolvedTitle}
+              onOpenOperation={openOperation}
+            />
 
-            <main className="flex-1 p-4 pb-24 md:p-6 md:pb-6">{children}</main>
+            <main className="flex-1 p-4 pb-26 md:p-6 md:pb-6">{children}</main>
           </div>
 
           {/* Mobile fixed bottom navigation with center "+" FAB */}

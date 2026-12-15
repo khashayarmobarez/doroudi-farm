@@ -183,13 +183,13 @@ export function LoginShowcase() {
 
   return (
     <div className="relative flex min-h-dvh w-full flex-col overflow-x-hidden bg-background lg:grid lg:grid-cols-2">
-      {/* Start Side (RTL right column on desktop, compact h-48 top hero on mobile) */}
+      {/* Start Side (RTL right column on desktop, tall h-80 sm:h-96 top hero on mobile) */}
       <section
         aria-label="معرفی دیجیتال مزرعه درودی"
-        className="relative isolate flex h-48 w-full shrink-0 flex-col justify-between overflow-hidden bg-[#003b32] text-white lg:h-auto lg:min-h-dvh"
+        className="relative isolate flex h-80 w-full shrink-0 flex-col justify-between overflow-hidden bg-[#241438] text-white sm:h-96 lg:h-auto lg:min-h-dvh"
         style={{
           backgroundImage:
-            "radial-gradient(circle at 24% 20%, rgb(16 185 129 / 0.22), transparent 52%), radial-gradient(circle at 80% 78%, rgb(245 158 11 / 0.14), transparent 48%), linear-gradient(160deg, #003b32 0%, #003b32 45%, #02241e 78%, #09090b 100%)",
+            "radial-gradient(circle at 24% 22%, rgb(114 76 160 / 0.42), transparent 54%), radial-gradient(circle at 78% 76%, rgb(245 158 11 / 0.14), transparent 48%), radial-gradient(circle at 50% 44%, rgb(167 139 250 / 0.16), transparent 46%), linear-gradient(155deg, #2d1947 0%, #3B2356 38%, #1a0f29 76%, #09090b 100%)",
         }}
       >
         {/* Subtle botanical grid pattern */}
@@ -198,7 +198,7 @@ export function LoginShowcase() {
           className="pointer-events-none absolute inset-0 opacity-20"
           style={{
             backgroundImage:
-              "radial-gradient(rgb(167 243 208 / 0.35) 1px, transparent 1px)",
+              "radial-gradient(rgb(196 181 253 / 0.34) 1px, transparent 1px)",
             backgroundSize: "24px 24px",
           }}
         />
@@ -211,15 +211,15 @@ export function LoginShowcase() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/35 to-emerald-950/40"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/35 to-[#2d1947]/45"
           />
           <div className="pointer-events-none relative z-10 flex w-full flex-col gap-2 px-4 pb-3.5 pt-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-zinc-950/65 px-2.5 py-1 text-[11px] font-medium text-emerald-100 backdrop-blur-md">
-                <span className="size-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#a78bfa]/35 bg-zinc-950/65 px-2.5 py-1 text-[11px] font-medium text-violet-100 backdrop-blur-md">
+                <span className="size-1.5 rounded-full bg-[#a78bfa] motion-safe:animate-pulse" />
                 <span>DOROUDI FARM</span>
               </div>
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-zinc-950/65 px-2.5 py-1 text-[11px] text-emerald-100 tabular-nums backdrop-blur-md">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-zinc-950/65 px-2.5 py-1 text-[11px] text-violet-100 tabular-nums backdrop-blur-md">
                 <SnowflakeIcon className="size-3 text-sky-300" />
                 <span>سردخانه:</span>
                 <span dir="ltr">۲°C</span>
@@ -239,28 +239,28 @@ export function LoginShowcase() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-transparent to-zinc-950/40"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-transparent to-zinc-950/35"
           />
 
           {/* Top Brand Identity Strip */}
           <div className="pointer-events-none relative z-10 flex items-center justify-between gap-4">
             <div className="glass-card-dark inline-flex items-center gap-3 rounded-2xl px-4 py-2.5 shadow-lg">
-              <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/30">
+              <div className="flex size-9 items-center justify-center rounded-xl bg-[#724CA0]/35 text-violet-200 ring-1 ring-[#a78bfa]/40">
                 <BrandLogo tone="on-dark" className="size-5" />
               </div>
               <div className="text-start">
                 <p className="text-sm font-bold text-white">مزرعه درودی</p>
                 <p
                   dir="ltr"
-                  className="text-[11px] font-medium tracking-wider text-emerald-200/80"
+                  className="text-[11px] font-medium tracking-wider text-violet-200/80"
                 >
                   DOROUDI LILIUM AGRITECH
                 </p>
               </div>
             </div>
 
-            <div className="glass-card-dark inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-emerald-100">
-              <span className="size-2 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
+            <div className="glass-card-dark inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-violet-100">
+              <span className="size-2 rounded-full bg-[#a78bfa] motion-safe:animate-pulse" />
               <span>زنجیره هوشمند تولید تا فروش</span>
             </div>
           </div>
@@ -302,7 +302,7 @@ export function LoginShowcase() {
               <h1 className="text-3xl font-bold leading-snug tracking-tight text-white xl:text-4xl">
                 مزرعه درودی — از پیاز تا گلبرگ
               </h1>
-              <p className="text-sm leading-relaxed text-emerald-100/80">
+              <p className="text-sm leading-relaxed text-violet-100/80">
                 رهگیری لحظه‌ای موجودی سردخانه، مدیریت بسترهای کاشت گلخانه، ارسال
                 شاخه‌های بریده به مرکز پخش و کنترل فروش نقدی و اعتباری در یک
                 پلتفرم یکپارچه.
@@ -330,7 +330,7 @@ export function LoginShowcase() {
             className="absolute -bottom-24 end-8 size-72 rounded-full blur-3xl"
             style={{
               background:
-                "radial-gradient(circle, rgb(16 185 129 / 0.10) 0%, transparent 72%)",
+                "radial-gradient(circle, rgb(167 139 250 / 0.12) 0%, transparent 72%)",
             }}
           />
         </div>

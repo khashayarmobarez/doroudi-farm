@@ -69,14 +69,14 @@ function DashboardSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true" aria-label="در حال بارگذاری داشبورد">
       <Skeleton className="h-44 w-full rounded-2xl sm:h-48" />
+      <Skeleton className="h-56 w-full rounded-xl" />
+      <Skeleton className="h-80 w-full rounded-xl" />
+      <Skeleton className="h-64 w-full rounded-xl" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className="h-36 w-full rounded-xl" />
         ))}
       </div>
-      <Skeleton className="h-56 w-full rounded-xl" />
-      <Skeleton className="h-80 w-full rounded-xl" />
-      <Skeleton className="h-64 w-full rounded-xl" />
     </div>
   );
 }
@@ -266,60 +266,7 @@ export function DashboardView() {
         overdueAmount={summary.overdue.totalAmount}
       />
 
-      {/* 3. Animated KPI Metric Grid with 3D Tilt & 7-day Sparklines */}
-      <section aria-label="شاخص‌های کلیدی عملکرد">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-          {kpis.map((kpi) => (
-            <TiltCard key={kpi.key} className="h-full" maxTiltDeg={4}>
-              <Link
-                href={kpi.href}
-                className="group block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Card className="flex h-full flex-col justify-between overflow-hidden border-border bg-card/95 transition-colors group-hover:border-primary/40">
-                  <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
-                    <CardTitle className="text-xs font-medium text-muted-foreground sm:text-sm">
-                      {kpi.title}
-                    </CardTitle>
-                    <div
-                      className={cn(
-                        "flex size-8 shrink-0 items-center justify-center rounded-lg",
-                        kpi.accentBg,
-                        kpi.accentText
-                      )}
-                    >
-                      <kpi.icon className="size-4" />
-                    </div>
-                  </CardHeader>
-
-                  <CardContent className="flex flex-1 flex-col justify-between gap-2 text-start">
-                    <div className="space-y-0.5">
-                      <p className="text-xl font-bold tabular-nums text-foreground sm:text-2xl">
-                        <AnimatedPersianNumber value={kpi.rawValue} />
-                      </p>
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-[11px] font-medium text-muted-foreground">
-                          {kpi.unit}
-                        </p>
-                        <span className="text-[10px] text-muted-foreground/75 tabular-nums">
-                          روند ۷ روزه
-                        </span>
-                      </div>
-                    </div>
-
-                    <KpiSparkline
-                      data={kpi.sparkline}
-                      strokeColor={kpi.strokeColor}
-                      gradientId={`${uid}-spark-${kpi.key}`}
-                    />
-                  </CardContent>
-                </Card>
-              </Link>
-            </TiltCard>
-          ))}
-        </div>
-      </section>
-
-      {/* 4. Isometric 3D Supply-Chain Digital Twin Pipeline */}
+      {/* 3. Isometric 3D Supply-Chain Digital Twin Pipeline */}
       <FarmPipeline3D
         coldStockBulbs={summary.cold.totalStock}
         coldTotalReceived={summary.cold.totalReceived}
@@ -331,10 +278,10 @@ export function DashboardView() {
         sales30dRevenue={summary.sales30dRevenue}
       />
 
-      {/* 5. Harvest vs. Sales Chart */}
+      {/* 4. Harvest vs. Sales Chart */}
       <HarvestVsSalesChart events={events} />
 
-      {/* 6. Recent Operations (last 5 events) */}
+      {/* 5. Recent Operations (last 5 events) */}
       <Card className="border-border">
         <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
           <div className="space-y-1 text-start">
@@ -474,6 +421,59 @@ export function DashboardView() {
           )}
         </CardContent>
       </Card>
+
+      {/* 6. Animated KPI Metric Grid with 3D Tilt & 7-day Sparklines */}
+      <section aria-label="شاخص‌های کلیدی عملکرد">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          {kpis.map((kpi) => (
+            <TiltCard key={kpi.key} className="h-full" maxTiltDeg={4}>
+              <Link
+                href={kpi.href}
+                className="group block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Card className="flex h-full flex-col justify-between overflow-hidden border-border bg-card/95 transition-colors group-hover:border-primary/40">
+                  <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
+                    <CardTitle className="text-xs font-medium text-muted-foreground sm:text-sm">
+                      {kpi.title}
+                    </CardTitle>
+                    <div
+                      className={cn(
+                        "flex size-8 shrink-0 items-center justify-center rounded-lg",
+                        kpi.accentBg,
+                        kpi.accentText
+                      )}
+                    >
+                      <kpi.icon className="size-4" />
+                    </div>
+                  </CardHeader>
+
+                  <CardContent className="flex flex-1 flex-col justify-between gap-2 text-start">
+                    <div className="space-y-0.5">
+                      <p className="text-xl font-bold tabular-nums text-foreground sm:text-2xl">
+                        <AnimatedPersianNumber value={kpi.rawValue} />
+                      </p>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[11px] font-medium text-muted-foreground">
+                          {kpi.unit}
+                        </p>
+                        <span className="text-[10px] text-muted-foreground/75 tabular-nums">
+                          روند ۷ روزه
+                        </span>
+                      </div>
+                    </div>
+
+                    <KpiSparkline
+                      data={kpi.sparkline}
+                      strokeColor={kpi.strokeColor}
+                      gradientId={`${uid}-spark-${kpi.key}`}
+                    />
+                  </CardContent>
+                </Card>
+              </Link>
+            </TiltCard>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

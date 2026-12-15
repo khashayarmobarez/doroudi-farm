@@ -23,8 +23,13 @@ const VALID_ROLES = new Set<UserRole>([
 ]);
 
 function getPocketBaseClient(): PocketBase {
+  if (typeof window !== "undefined") {
+    return new PocketBase(window.location.origin);
+  }
   const baseUrl =
-    process.env.NEXT_PUBLIC_POCKETBASE_URL || "http://127.0.0.1:8090";
+    process.env.POCKETBASE_URL ||
+    process.env.NEXT_PUBLIC_POCKETBASE_URL ||
+    "http://127.0.0.1:8090";
   return new PocketBase(baseUrl);
 }
 

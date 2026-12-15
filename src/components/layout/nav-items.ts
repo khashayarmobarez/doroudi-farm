@@ -8,11 +8,24 @@ import {
   TruckIcon,
 } from "lucide-react";
 
+export type NavGroupKey = "overview" | "operations";
+
+export interface NavGroupMeta {
+  key: NavGroupKey;
+  label: string;
+}
+
+export const NAV_GROUPS: NavGroupMeta[] = [
+  { key: "overview", label: "پایش و کلان" },
+  { key: "operations", label: "زنجیره عملیات" },
+];
+
 export interface NavItem {
   href: string;
   label: string;
   pageTitle: string;
   icon: LucideIcon;
+  group: NavGroupKey;
   mobilePrimary?: boolean;
 }
 
@@ -22,6 +35,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "داشبورد",
     pageTitle: "داشبورد عملیات",
     icon: LayoutDashboardIcon,
+    group: "overview",
     mobilePrimary: true,
   },
   {
@@ -29,6 +43,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "سردخانه",
     pageTitle: "مدیریت سردخانه",
     icon: SnowflakeIcon,
+    group: "operations",
     mobilePrimary: true,
   },
   {
@@ -36,6 +51,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "گلخانه",
     pageTitle: "مدیریت گلخانه",
     icon: Flower2Icon,
+    group: "operations",
     mobilePrimary: true,
   },
   {
@@ -43,12 +59,14 @@ export const NAV_ITEMS: NavItem[] = [
     label: "توزیع",
     pageTitle: "توزیع و ارسال",
     icon: TruckIcon,
+    group: "operations",
   },
   {
     href: "/sales",
     label: "فروش",
     pageTitle: "مدیریت فروش",
     icon: ShoppingBagIcon,
+    group: "operations",
     mobilePrimary: true,
   },
   {
@@ -56,6 +74,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "گزارشات",
     pageTitle: "گزارشات و تحلیل",
     icon: BarChart3Icon,
+    group: "overview",
   },
 ];
 

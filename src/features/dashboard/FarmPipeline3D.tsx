@@ -853,7 +853,7 @@ export function FarmPipeline3D({
         <div className="space-y-1">
           <CardTitle className="flex items-center gap-2 text-base font-bold">
             <LayersIcon className="size-4 text-primary" />
-            <span>همزاد دیجیتال زنجیره تولید</span>
+            <span>دستیار دیجیتال زنجیره تولید</span>
           </CardTitle>
           <CardDescription className="text-xs">
             جریان لحظه‌ای محصول در ۴ مرحله از سردخانه تا فروش — برای مشاهده

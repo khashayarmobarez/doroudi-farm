@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MenuIcon, ThermometerIcon } from "lucide-react";
@@ -22,7 +22,10 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useClimateReadings } from "@/hooks/useFarmData";
 import { canAccessRoute, ROLE_LABELS } from "@/lib/auth/permissions";
+import { formatPersianNumber } from "@/lib/format/persian";
+import { cn } from "@/lib/utils";
 import { ClimateWidget } from "./climate-widget";
 import { NAV_ITEMS, isRouteActive } from "./nav-items";
 import { UserMenu } from "./user-menu";
@@ -39,6 +42,24 @@ export function MobileHeader({
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const { user } = useAuth();
+  const { data: readings = [] } = useClimateReadings();
+
+  const climateSummary = useMemo(() => {
+    const cold = readings.find((r) => r.zone === "cold_storage");
+    const greenhouse = readings.find((r) => r.zone === "greenhouse");
+    const primary = cold ?? greenhouse;
+    const tempDisplay =
+      primary && Number.isFinite(primary.temperature_c)
+        ? formatPersianNumber(primary.temperature_c)
+        : "—";
+
+    return {
+      tempDisplay,
+      cold,
+      greenhouse,
+      hasAlert: Boolean(cold?.alert_active || greenhouse?.alert_active),
+    };
+  }, [readings]);
 
   const visibleItems = NAV_ITEMS.filter((item) =>
     canAccessRoute(user?.role, item.href)
@@ -138,12 +159,42 @@ export function MobileHeader({
               <Button
                 variant="outline"
                 size="sm"
-                className="min-h-[44px] shrink-0 gap-1.5 rounded-full px-2.5 text-xs"
+                className={cn(
+                  "min-h-[44px] shrink-0 gap-1.5 rounded-full px-2.5 text-xs",
+                  climateSummary.hasAlert && "border-stage-warning/50 bg-stage-warning-bg/60"
+                )}
                 aria-label="وضعیت دمای سردخانه و گلخانه"
               >
-                <ThermometerIcon className="size-3.5 text-primary" />
+                <ThermometerIcon
+                  className={cn(
+                    "size-3.5",
+                    climateSummary.hasAlert ? "text-stage-warning" : "text-primary"
+                  )}
+                />
                 <span className="tabular-nums text-foreground" dir="ltr">
-                  — °C
+                  {climateSummary.tempDisplay} °C
+                </span>
+                <span className="flex items-center gap-0.5" aria-hidden="true">
+                  <span
+                    className={cn(
+                      "size-1.5 rounded-full",
+                      climateSummary.cold
+                        ? climateSummary.cold.alert_active
+                          ? "bg-stage-overdue motion-safe:animate-pulse"
+                          : "bg-sky-500"
+                        : "bg-amber-400/75"
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "size-1.5 rounded-full",
+                      climateSummary.greenhouse
+                        ? climateSummary.greenhouse.alert_active
+                          ? "bg-stage-overdue motion-safe:animate-pulse"
+                          : "bg-emerald-500"
+                        : "bg-amber-400/75"
+                    )}
+                  />
                 </span>
               </Button>
             }

@@ -58,12 +58,12 @@ function createLilyTepalGeometry(options: {
   const uvs = new Float32Array(cols * rows * 2);
   const indices: number[] = [];
 
-  const throatColor = new THREE.Color("#2dd4bf").lerp(
-    new THREE.Color("#4ade80"),
-    0.55
+  const throatColor = new THREE.Color("#724CA0").lerp(
+    new THREE.Color("#c084fc"),
+    0.35
   );
-  const midribColor = new THREE.Color("#a7f3d0");
-  const ivoryColor = new THREE.Color("#fffdf7");
+  const midribColor = new THREE.Color("#ddd6fe");
+  const ivoryColor = new THREE.Color("#fffdf9");
   const tempColor = new THREE.Color();
 
   let pIdx = 0;
@@ -245,11 +245,11 @@ function LiliumBotanicalFallback({
       <div
         className={cn(
           "animate-botanical-glow absolute rounded-full blur-3xl",
-          variant === "compact" ? "size-44" : "size-72 md:size-96"
+          variant === "compact" ? "size-56 sm:size-64" : "size-72 md:size-96"
         )}
         style={{
           background:
-            "radial-gradient(circle, rgb(16 185 129 / 0.34) 0%, rgb(251 191 36 / 0.14) 45%, transparent 72%)",
+            "radial-gradient(circle, rgb(114 76 160 / 0.42) 0%, rgb(251 191 36 / 0.15) 45%, transparent 72%)",
         }}
       />
 
@@ -258,15 +258,15 @@ function LiliumBotanicalFallback({
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className={cn(
-          "relative z-10 drop-shadow-[0_18px_40px_rgba(4,120,87,0.45)]",
-          variant === "compact" ? "size-40 sm:size-44" : "size-64 md:size-80"
+          "relative z-10 drop-shadow-[0_18px_40px_rgba(114,76,160,0.48)]",
+          variant === "compact" ? "size-52 sm:size-60" : "size-64 md:size-80"
         )}
       >
         <defs>
           <radialGradient id="lilium-core-glow" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#fde68a" stopOpacity="0.95" />
-            <stop offset="45%" stopColor="#34d399" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#064e3b" stopOpacity="0" />
+            <stop offset="45%" stopColor="#a78bfa" stopOpacity="0.48" />
+            <stop offset="100%" stopColor="#3B2356" stopOpacity="0" />
           </radialGradient>
           <linearGradient
             id="lilium-petal-outer"
@@ -276,9 +276,9 @@ function LiliumBotanicalFallback({
             y2="34"
             gradientUnits="userSpaceOnUse"
           >
-            <stop offset="0%" stopColor="#34d399" stopOpacity="0.85" />
-            <stop offset="32%" stopColor="#ecfdf5" stopOpacity="0.92" />
-            <stop offset="100%" stopColor="#fffdf7" stopOpacity="0.96" />
+            <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.88" />
+            <stop offset="30%" stopColor="#f5f3ff" stopOpacity="0.94" />
+            <stop offset="100%" stopColor="#fffdf9" stopOpacity="0.98" />
           </linearGradient>
           <linearGradient
             id="lilium-petal-inner"
@@ -288,10 +288,10 @@ function LiliumBotanicalFallback({
             y2="46"
             gradientUnits="userSpaceOnUse"
           >
-            <stop offset="0%" stopColor="#10b981" stopOpacity="0.9" />
-            <stop offset="30%" stopColor="#f0fdf4" stopOpacity="0.96" />
+            <stop offset="0%" stopColor="#724CA0" stopOpacity="0.92" />
+            <stop offset="28%" stopColor="#faf5ff" stopOpacity="0.96" />
             <stop offset="85%" stopColor="#fffef9" stopOpacity="0.98" />
-            <stop offset="100%" stopColor="#fef3c7" stopOpacity="0.94" />
+            <stop offset="100%" stopColor="#fef3c7" stopOpacity="0.95" />
           </linearGradient>
           <linearGradient
             id="lilium-stem"
@@ -311,8 +311,8 @@ function LiliumBotanicalFallback({
           cx="180"
           cy="170"
           r="138"
-          stroke="#6ee7b7"
-          strokeOpacity="0.22"
+          stroke="#c4b5fd"
+          strokeOpacity="0.24"
           strokeWidth="1"
           strokeDasharray="4 8"
         />
@@ -322,8 +322,8 @@ function LiliumBotanicalFallback({
           rx="148"
           ry="58"
           transform="rotate(-24 180 170)"
-          stroke="#a7f3d0"
-          strokeOpacity="0.25"
+          stroke="#ddd6fe"
+          strokeOpacity="0.28"
           strokeWidth="1"
         />
         <ellipse
@@ -364,9 +364,9 @@ function LiliumBotanicalFallback({
             <path
               d="M180 166 C152 132 150 76 180 34 C210 76 208 132 180 166 Z"
               fill="url(#lilium-petal-outer)"
-              fillOpacity="0.82"
-              stroke="#d1fae5"
-              strokeOpacity="0.45"
+              fillOpacity="0.86"
+              stroke="#e9d5ff"
+              strokeOpacity="0.5"
               strokeWidth="1"
             />
           </g>
@@ -378,15 +378,15 @@ function LiliumBotanicalFallback({
             <path
               d="M180 166 C146 128 146 78 180 42 C214 78 214 128 180 166 Z"
               fill="url(#lilium-petal-inner)"
-              fillOpacity="0.92"
+              fillOpacity="0.94"
               stroke="#ffffff"
-              strokeOpacity="0.55"
+              strokeOpacity="0.6"
               strokeWidth="1.1"
             />
             <path
               d="M180 162 L180 76"
-              stroke="#34d399"
-              strokeOpacity="0.35"
+              stroke="#a78bfa"
+              strokeOpacity="0.4"
               strokeWidth="1.2"
               strokeLinecap="round"
             />
@@ -398,7 +398,7 @@ function LiliumBotanicalFallback({
           <g key={`stamen-${deg}`} transform={`rotate(${deg} 180 166)`}>
             <path
               d="M180 166 Q186 140 192 122"
-              stroke="#d1fae5"
+              stroke="#ede9fe"
               strokeWidth="1.5"
               strokeLinecap="round"
             />
@@ -417,15 +417,15 @@ function LiliumBotanicalFallback({
 
         {/* Central pistil heart */}
         <circle cx="180" cy="166" r="8" fill="#fef3c7" fillOpacity="0.92" />
-        <circle cx="180" cy="166" r="4" fill="#10b981" />
+        <circle cx="180" cy="166" r="4" fill="#724CA0" />
 
-        {/* Ambient golden pollen motes */}
+        {/* Ambient golden & amethyst pollen motes */}
         <circle cx="102" cy="108" r="2.4" fill="#fde68a" fillOpacity="0.85" />
-        <circle cx="258" cy="112" r="2" fill="#6ee7b7" fillOpacity="0.8" />
+        <circle cx="258" cy="112" r="2" fill="#c4b5fd" fillOpacity="0.85" />
         <circle cx="268" cy="216" r="2.6" fill="#fde68a" fillOpacity="0.75" />
-        <circle cx="94" cy="212" r="1.8" fill="#a7f3d0" fillOpacity="0.75" />
+        <circle cx="94" cy="212" r="1.8" fill="#a78bfa" fillOpacity="0.8" />
         <circle cx="222" cy="68" r="1.6" fill="#fef3c7" fillOpacity="0.7" />
-        <circle cx="136" cy="74" r="1.8" fill="#6ee7b7" fillOpacity="0.7" />
+        <circle cx="136" cy="74" r="1.8" fill="#c4b5fd" fillOpacity="0.75" />
       </svg>
     </div>
   );
@@ -500,7 +500,7 @@ export function LiliumHero3D({
     const initialWidth = Math.max(container.clientWidth, 1);
     const initialHeight = Math.max(container.clientHeight, 1);
     const camera = new THREE.PerspectiveCamera(
-      variant === "compact" ? 38 : 34,
+      variant === "compact" ? 36 : 34,
       initialWidth / initialHeight,
       0.1,
       50
@@ -510,11 +510,11 @@ export function LiliumHero3D({
       const aspect = width / Math.max(height, 1);
       camera.aspect = aspect;
 
-      // Adapt distance gracefully across tall split panes, square boxes, and wide mobile banners
-      const baseZ = variant === "compact" ? 5.65 : 6.2;
+      // Adapt distance gracefully across tall split panes, square boxes, and taller mobile banners
+      const baseZ = variant === "compact" ? 5.95 : 6.2;
       const aspectAdjust = aspect < 0.85 ? (0.85 - aspect) * 2.2 : 0;
-      camera.position.set(0, variant === "compact" ? 0.55 : 0.45, baseZ + aspectAdjust);
-      camera.lookAt(0, variant === "compact" ? 0.45 : 0.25, 0);
+      camera.position.set(0, variant === "compact" ? 0.48 : 0.45, baseZ + aspectAdjust);
+      camera.lookAt(0, variant === "compact" ? 0.34 : 0.25, 0);
       camera.updateProjectionMatrix();
     };
 
@@ -522,18 +522,18 @@ export function LiliumHero3D({
     renderer.setSize(initialWidth, initialHeight, false);
 
     // Botanical Studio Lighting
-    const hemiLight = new THREE.HemisphereLight("#d1fae5", "#022c22", 1.15);
+    const hemiLight = new THREE.HemisphereLight("#f5f3ff", "#1a0f29", 1.2);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight("#fff7ed", 2.15);
+    const keyLight = new THREE.DirectionalLight("#fff9f0", 2.25);
     keyLight.position.set(3.2, 4.8, 4.6);
     scene.add(keyLight);
 
-    const emeraldRimLight = new THREE.DirectionalLight("#34d399", 1.85);
-    emeraldRimLight.position.set(-4.2, 2.4, -3.5);
-    scene.add(emeraldRimLight);
+    const amethystRimLight = new THREE.DirectionalLight("#c084fc", 2.0);
+    amethystRimLight.position.set(-4.2, 2.4, -3.5);
+    scene.add(amethystRimLight);
 
-    const coolBackLight = new THREE.PointLight("#38bdf8", 1.3, 14, 1.8);
+    const coolBackLight = new THREE.PointLight("#724CA0", 1.75, 14, 1.8);
     coolBackLight.position.set(2.8, -1.6, -3.2);
     scene.add(coolBackLight);
 
@@ -633,14 +633,14 @@ export function LiliumHero3D({
     const budGeo = trackGeo(new THREE.LatheGeometry(budPoints, 18));
     const budMat = trackMat(
       new THREE.MeshPhysicalMaterial({
-        color: "#ecfdf5",
-        emissive: "#064e3b",
-        emissiveIntensity: 0.16,
-        roughness: 0.26,
+        color: "#faf5ff",
+        emissive: "#3B2356",
+        emissiveIntensity: 0.18,
+        roughness: 0.24,
         metalness: 0.02,
-        clearcoat: 0.4,
-        sheen: 0.5,
-        sheenColor: new THREE.Color("#a7f3d0"),
+        clearcoat: 0.42,
+        sheen: 0.55,
+        sheenColor: new THREE.Color("#d8b4fe"),
       })
     );
     const budMesh = new THREE.Mesh(budGeo, budMat);
@@ -654,7 +654,7 @@ export function LiliumHero3D({
     bloomHead.rotation.set(0.56, 0.14, -0.06);
     flowerAssembly.add(bloomHead);
 
-    // Inner whorl (3 broader translucent ivory-pearl petals with warm champagne tip)
+    // Inner whorl (3 broader translucent porcelain-ivory petals with warm champagne tip & amethyst heart)
     const innerPetalGeo = trackGeo(
       createLilyTepalGeometry({
         length: 1.88,
@@ -669,24 +669,24 @@ export function LiliumHero3D({
     const innerPetalMat = trackMat(
       new THREE.MeshPhysicalMaterial({
         vertexColors: true,
-        roughness: 0.22,
+        roughness: 0.2,
         metalness: 0.02,
         transmission: 0.24,
         thickness: 0.45,
         ior: 1.38,
-        sheen: 0.7,
-        sheenRoughness: 0.38,
-        sheenColor: new THREE.Color("#fef9c3"),
-        clearcoat: 0.35,
-        clearcoatRoughness: 0.22,
-        iridescence: 0.18,
-        emissive: new THREE.Color("#064e3b"),
-        emissiveIntensity: 0.1,
+        sheen: 0.72,
+        sheenRoughness: 0.36,
+        sheenColor: new THREE.Color("#e9d5ff"),
+        clearcoat: 0.38,
+        clearcoatRoughness: 0.2,
+        iridescence: 0.22,
+        emissive: new THREE.Color("#3B2356"),
+        emissiveIntensity: 0.12,
         side: THREE.DoubleSide,
       })
     );
 
-    // Outer whorl (3 sleeker sepals with fresh mint-pearl sheen)
+    // Outer whorl (3 sleeker sepals with soft lilac-pearl sheen)
     const outerSepalGeo = trackGeo(
       createLilyTepalGeometry({
         length: 1.82,
@@ -695,23 +695,23 @@ export function LiliumHero3D({
         recurve: 0.62,
         ruffleAmp: 0.02,
         rufflePhase: 2.1,
-        tipTint: new THREE.Color("#d1fae5"),
+        tipTint: new THREE.Color("#ede9fe"),
       })
     );
     const outerSepalMat = trackMat(
       new THREE.MeshPhysicalMaterial({
         vertexColors: true,
-        roughness: 0.26,
+        roughness: 0.24,
         metalness: 0.02,
         transmission: 0.18,
         thickness: 0.38,
         ior: 1.36,
-        sheen: 0.55,
-        sheenRoughness: 0.42,
-        sheenColor: new THREE.Color("#a7f3d0"),
-        clearcoat: 0.28,
-        clearcoatRoughness: 0.28,
-        emissive: new THREE.Color("#065f46"),
+        sheen: 0.6,
+        sheenRoughness: 0.38,
+        sheenColor: new THREE.Color("#c4b5fd"),
+        clearcoat: 0.3,
+        clearcoatRoughness: 0.26,
+        emissive: new THREE.Color("#4c1d95"),
         emissiveIntensity: 0.12,
         side: THREE.DoubleSide,
       })
@@ -738,9 +738,9 @@ export function LiliumHero3D({
     // 5. Six Golden Stamens & Central Pistil
     const filamentMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: "#d1fae5",
-        emissive: "#065f46",
-        emissiveIntensity: 0.18,
+        color: "#f5f3ff",
+        emissive: "#5b21b6",
+        emissiveIntensity: 0.2,
         roughness: 0.35,
       })
     );
@@ -807,9 +807,9 @@ export function LiliumHero3D({
     const stigmaLobeGeo = trackGeo(new THREE.SphereGeometry(0.042, 10, 10));
     const stigmaMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: "#6ee7b7",
-        emissive: "#10b981",
-        emissiveIntensity: 0.42,
+        color: "#d8b4fe",
+        emissive: "#724CA0",
+        emissiveIntensity: 0.48,
         roughness: 0.3,
       })
     );
@@ -833,9 +833,9 @@ export function LiliumHero3D({
     const domeEdgesGeo = trackGeo(new THREE.EdgesGeometry(domeBaseGeo));
     const domeWireMat = trackMat(
       new THREE.LineBasicMaterial({
-        color: "#6ee7b7",
+        color: "#c4b5fd",
         transparent: true,
-        opacity: 0.12,
+        opacity: 0.14,
         depthWrite: false,
       })
     );
@@ -845,7 +845,7 @@ export function LiliumHero3D({
     const glassShellGeo = trackGeo(new THREE.SphereGeometry(2.34, 32, 24));
     const glassShellMat = trackMat(
       new THREE.MeshPhysicalMaterial({
-        color: "#ecfdf5",
+        color: "#f5f3ff",
         roughness: 0.08,
         metalness: 0.05,
         transparent: true,
@@ -860,9 +860,9 @@ export function LiliumHero3D({
     const emeraldRingGeo = trackGeo(new THREE.TorusGeometry(2.08, 0.007, 10, 96));
     const emeraldRingMat = trackMat(
       new THREE.MeshBasicMaterial({
-        color: "#6ee7b7",
+        color: "#c4b5fd",
         transparent: true,
-        opacity: 0.34,
+        opacity: 0.38,
         depthWrite: false,
       })
     );
@@ -890,8 +890,8 @@ export function LiliumHero3D({
     const particleSeeds = new Float32Array(particleCount * 3); // radius, speed, phase
 
     const goldParticle = new THREE.Color("#fde68a");
-    const emeraldParticle = new THREE.Color("#6ee7b7");
-    const pearlParticle = new THREE.Color("#fffbeb");
+    const emeraldParticle = new THREE.Color("#c4b5fd");
+    const pearlParticle = new THREE.Color("#faf5ff");
 
     for (let i = 0; i < particleCount; i++) {
       // Deterministic golden-ratio spiral seeding (avoids noisy clumping)
