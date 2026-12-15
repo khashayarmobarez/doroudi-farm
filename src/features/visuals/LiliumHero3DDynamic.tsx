@@ -12,7 +12,7 @@ export function LiliumHero3DSkeleton({
     <div
       aria-hidden="true"
       className={cn(
-        "relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-b from-emerald-950 via-emerald-900/90 to-zinc-950",
+        "relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-b from-[#003b32] via-[#003b32]/90 to-zinc-950",
         className
       )}
     >

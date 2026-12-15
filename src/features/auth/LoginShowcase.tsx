@@ -186,10 +186,10 @@ export function LoginShowcase() {
       {/* Start Side (RTL right column on desktop, compact h-48 top hero on mobile) */}
       <section
         aria-label="معرفی دیجیتال مزرعه درودی"
-        className="relative isolate flex h-48 w-full shrink-0 flex-col justify-between overflow-hidden bg-zinc-950 text-white lg:h-auto lg:min-h-dvh"
+        className="relative isolate flex h-48 w-full shrink-0 flex-col justify-between overflow-hidden bg-[#003b32] text-white lg:h-auto lg:min-h-dvh"
         style={{
           backgroundImage:
-            "radial-gradient(circle at 24% 20%, rgb(16 185 129 / 0.32), transparent 52%), radial-gradient(circle at 80% 78%, rgb(245 158 11 / 0.16), transparent 48%), linear-gradient(160deg, #022c22 0%, #064e3b 38%, #09090b 100%)",
+            "radial-gradient(circle at 24% 20%, rgb(16 185 129 / 0.22), transparent 52%), radial-gradient(circle at 80% 78%, rgb(245 158 11 / 0.14), transparent 48%), linear-gradient(160deg, #003b32 0%, #003b32 45%, #02241e 78%, #09090b 100%)",
         }}
       >
         {/* Subtle botanical grid pattern */}
@@ -323,7 +323,7 @@ export function LoginShowcase() {
             className="absolute inset-x-0 -top-24 mx-auto size-80 rounded-full blur-3xl lg:top-12"
             style={{
               background:
-                "radial-gradient(circle, rgb(4 120 87 / 0.14) 0%, transparent 72%)",
+                "radial-gradient(circle, rgb(15 94 89 / 0.16) 0%, transparent 72%)",
             }}
           />
           <div

@@ -71,8 +71,8 @@
   --card-foreground: oklch(0.141 0.005 285.823);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.141 0.005 285.823);
-  /* Botanical Operations — Deep Emerald primary (#047857) */
-  --primary: #047857;
+  /* Botanical Operations — Deep Teal-Jade accent (#0f5e59) */
+  --primary: #0f5e59;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.967 0.001 286.375); /* zinc-100 */
   --secondary-foreground: oklch(0.21 0.006 285.885);
@@ -83,8 +83,8 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.92 0.004 286.32);     /* zinc-200 */
   --input: oklch(0.92 0.004 286.32);
-  --ring: #047857;
-  --chart-1: #047857;
+  --ring: #0f5e59;
+  --chart-1: #0f5e59;
   --chart-2: #0284c7;
   --chart-3: #4f46e5;
   --chart-4: #7c3aed;
@@ -92,12 +92,12 @@
   --radius: 0.625rem;
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: #047857;
+  --sidebar-primary: #0f5e59;
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.967 0.001 286.375);
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
   --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: #047857;
+  --sidebar-ring: #0f5e59;
 
   /* Semantic stage colors (Botanical Operations) */
   --stage-cold-storage: #0284c7;       /* sky-600 */
@@ -121,7 +121,7 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.21 0.006 285.885);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: #10b981;                       /* emerald-500 */
+  --primary: #34d399;                       /* jade-400 */
   --primary-foreground: oklch(0.141 0.005 285.823);
   --secondary: oklch(0.274 0.006 286.033);  /* zinc-800 */
   --secondary-foreground: oklch(0.985 0 0);
@@ -132,20 +132,20 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
-  --ring: #10b981;
-  --chart-1: #10b981;
+  --ring: #34d399;
+  --chart-1: #34d399;
   --chart-2: #38bdf8;
   --chart-3: #818cf8;
   --chart-4: #a78bfa;
   --chart-5: #fbbf24;
   --sidebar: oklch(0.21 0.006 285.885);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: #10b981;
+  --sidebar-primary: #34d399;
   --sidebar-primary-foreground: oklch(0.141 0.005 285.823);
   --sidebar-accent: oklch(0.274 0.006 286.033);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: #10b981;
+  --sidebar-ring: #34d399;
 
   /* Semantic stage colors (Dark mode) */
   --stage-cold-storage: #38bdf8;
@@ -233,7 +233,7 @@
   .emerald-specular {
     box-shadow:
       0 1px 0 0 rgb(255 255 255 / 0.12) inset,
-      0 12px 32px -12px rgb(4 120 87 / 0.28);
+      0 12px 32px -12px rgb(15 94 89 / 0.30);
   }
 
   .animate-botanical-glow {

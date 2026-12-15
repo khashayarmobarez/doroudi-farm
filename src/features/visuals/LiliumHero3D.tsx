@@ -1126,7 +1126,7 @@ export function LiliumHero3D({
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(65% 65% at 50% 48%, rgb(16 185 129 / 0.18) 0%, rgb(6 78 59 / 0.14) 48%, transparent 82%)",
+            "radial-gradient(65% 65% at 50% 48%, rgb(16 185 129 / 0.14) 0%, rgb(0 59 50 / 0.24) 48%, transparent 82%)",
         }}
       />
 
