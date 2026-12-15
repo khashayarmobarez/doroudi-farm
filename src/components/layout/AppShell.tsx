@@ -70,11 +70,22 @@ export function AppShell({
   return (
     <RouteGuard>
       <OperationSheetContext.Provider value={contextValue}>
-        <div className="flex min-h-dvh w-full overflow-x-hidden bg-background">
+        <div className="relative isolate flex min-h-dvh w-full overflow-x-hidden bg-background">
+          {/* Slow-Breathing Botanical Mesh Aura (CSS-only, GPU-composited) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+          >
+            <div className="botanical-mesh-orb botanical-mesh-orb-teal animate-mesh-drift-a" />
+            <div className="botanical-mesh-orb botanical-mesh-orb-gold animate-mesh-drift-b" />
+            <div className="botanical-mesh-orb botanical-mesh-orb-emerald animate-mesh-drift-c" />
+            <div className="botanical-mesh-grid" />
+          </div>
+
           {/* Desktop collapsible right-side RTL sidebar */}
           <Sidebar />
 
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className="relative z-10 flex min-w-0 flex-1 flex-col">
             <DevRoleBar />
             {/* Mobile sticky top header */}
             <MobileHeader
@@ -83,7 +94,7 @@ export function AppShell({
             />
 
             {/* Desktop sticky top bar */}
-            <header className="sticky top-0 z-30 hidden h-14 shrink-0 items-center justify-between border-b border-border bg-background/95 px-6 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:flex">
+            <header className="sticky top-0 z-30 hidden h-14 shrink-0 items-center justify-between border-b border-border/70 bg-background/85 px-6 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 md:flex">
               <h1 className="truncate text-start text-base font-bold text-foreground">
                 {resolvedTitle}
               </h1>

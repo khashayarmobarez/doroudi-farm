@@ -36,7 +36,7 @@ export function Sidebar() {
   return (
     <aside
       aria-label="منوی اصلی دسکتاپ"
-      className={`hidden md:flex md:flex-col shrink-0 border-e border-sidebar-border bg-sidebar transition-[width] duration-200 ${
+      className={`relative z-20 hidden md:flex md:flex-col shrink-0 border-e border-sidebar-border/80 bg-sidebar/88 backdrop-blur-md transition-[width] duration-200 ${
         collapsed ? "w-[72px]" : "w-64"
       }`}
     >

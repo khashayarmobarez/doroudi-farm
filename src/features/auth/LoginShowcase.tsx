@@ -373,7 +373,7 @@ export function LoginShowcase() {
 
                 <div className="space-y-2 text-start">
                   <Label htmlFor="password">رمز عبور</Label>
-                  <div className="relative">
+                  <div className="relative" dir="ltr">
                     <Input
                       id="password"
                       type={showPassword ? "text" : "password"}
@@ -382,7 +382,7 @@ export function LoginShowcase() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="min-h-[44px] bg-background/75 pe-12"
+                      className="min-h-[44px] bg-background/75 pe-12 text-start"
                     />
                     <Button
                       type="button"

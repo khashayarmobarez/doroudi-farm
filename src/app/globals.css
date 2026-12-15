@@ -247,12 +247,170 @@
   .animate-float-slow {
     animation: float-slow 6s ease-in-out infinite;
   }
+
+  .animate-mesh-drift-a {
+    animation: mesh-drift-a 22s ease-in-out infinite;
+  }
+
+  .animate-mesh-drift-b {
+    animation: mesh-drift-b 28s ease-in-out infinite;
+  }
+
+  .animate-mesh-drift-c {
+    animation: mesh-drift-c 25s ease-in-out infinite;
+  }
+}
+
+@keyframes mesh-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0%, 0%, 0) scale(1);
+    opacity: 0.9;
+  }
+  35% {
+    transform: translate3d(-7%, 8%, 0) scale(1.08);
+    opacity: 1;
+  }
+  70% {
+    transform: translate3d(5%, -4%, 0) scale(0.95);
+    opacity: 0.78;
+  }
+}
+
+@keyframes mesh-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0%, 0%, 0) scale(1);
+    opacity: 0.85;
+  }
+  40% {
+    transform: translate3d(8%, 9%, 0) scale(1.1);
+    opacity: 1;
+  }
+  75% {
+    transform: translate3d(-6%, -5%, 0) scale(0.94);
+    opacity: 0.74;
+  }
+}
+
+@keyframes mesh-drift-c {
+  0%,
+  100% {
+    transform: translate3d(0%, 0%, 0) scale(1);
+    opacity: 0.82;
+  }
+  50% {
+    transform: translate3d(-6%, -8%, 0) scale(1.09);
+    opacity: 1;
+  }
+}
+
+/* Slow-Breathing Botanical Mesh Aura (CRM ambient background) */
+.botanical-mesh-orb {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+}
+
+.botanical-mesh-orb-teal {
+  top: -16%;
+  inset-inline-start: -10%;
+  width: min(72vw, 780px);
+  height: min(72vw, 780px);
+  background: radial-gradient(
+    circle at center,
+    rgb(15 94 89 / 0.16) 0%,
+    rgb(15 94 89 / 0.08) 38%,
+    rgb(15 94 89 / 0.02) 66%,
+    transparent 100%
+  );
+}
+
+.dark .botanical-mesh-orb-teal {
+  background: radial-gradient(
+    circle at center,
+    rgb(52 211 153 / 0.15) 0%,
+    rgb(15 94 89 / 0.09) 40%,
+    rgb(15 94 89 / 0.02) 68%,
+    transparent 100%
+  );
+}
+
+.botanical-mesh-orb-gold {
+  top: 18%;
+  inset-inline-end: -12%;
+  width: min(64vw, 700px);
+  height: min(64vw, 700px);
+  background: radial-gradient(
+    circle at center,
+    rgb(212 175 112 / 0.19) 0%,
+    rgb(212 175 112 / 0.09) 38%,
+    rgb(212 175 112 / 0.02) 66%,
+    transparent 100%
+  );
+}
+
+.dark .botanical-mesh-orb-gold {
+  background: radial-gradient(
+    circle at center,
+    rgb(212 175 112 / 0.11) 0%,
+    rgb(212 175 112 / 0.05) 40%,
+    transparent 72%
+  );
+}
+
+.botanical-mesh-orb-emerald {
+  bottom: -20%;
+  inset-inline-start: 16%;
+  width: min(68vw, 740px);
+  height: min(68vw, 740px);
+  background: radial-gradient(
+    circle at center,
+    rgb(4 120 87 / 0.13) 0%,
+    rgb(15 94 89 / 0.06) 40%,
+    rgb(15 94 89 / 0.015) 68%,
+    transparent 100%
+  );
+}
+
+.dark .botanical-mesh-orb-emerald {
+  background: radial-gradient(
+    circle at center,
+    rgb(15 94 89 / 0.24) 0%,
+    rgb(0 59 50 / 0.12) 44%,
+    transparent 74%
+  );
+}
+
+.botanical-mesh-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    rgb(15 94 89 / 0.12) 1px,
+    transparent 1px
+  );
+  background-size: 26px 26px;
+  mask-image: radial-gradient(
+    ellipse 85% 70% at 50% 30%,
+    black 15%,
+    transparent 95%
+  );
+}
+
+.dark .botanical-mesh-grid {
+  background-image: radial-gradient(
+    rgb(52 211 153 / 0.11) 1px,
+    transparent 1px
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-botanical-glow,
   .animate-pipeline-flow,
-  .animate-float-slow {
+  .animate-float-slow,
+  .animate-mesh-drift-a,
+  .animate-mesh-drift-b,
+  .animate-mesh-drift-c {
     animation: none !important;
   }
 }

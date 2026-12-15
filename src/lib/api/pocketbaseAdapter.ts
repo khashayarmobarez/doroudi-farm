@@ -107,6 +107,14 @@ function mapUserRecord(record: Record<string, unknown>): UserProfile {
 }
 
 function mapEventRecord(record: Record<string, unknown>): FarmEvent {
+  const sourceId = record.source_event_id ?? record.source_event;
+  const batchSeq = record.batch;
+  const resolvedBatch = sourceId
+    ? String(sourceId)
+    : batchSeq !== null && batchSeq !== undefined && batchSeq !== ""
+      ? (batchSeq as string | number)
+      : null;
+
   return {
     id: String(record.id ?? ""),
     seq: typeof record.seq === "number" ? record.seq : undefined,
@@ -114,10 +122,7 @@ function mapEventRecord(record: Record<string, unknown>): FarmEvent {
     model: String(record.model ?? record.variety_name ?? ""),
     qty: Number(record.qty ?? 0),
     day: String(record.day ?? ""),
-    batch:
-      (record.batch as string | number | null | undefined) ??
-      (record.source_event as string | null | undefined) ??
-      null,
+    batch: resolvedBatch,
     note: record.note ? String(record.note) : null,
     customer: record.customer ? String(record.customer) : null,
     customer_type: record.customer_type
@@ -147,54 +152,90 @@ function mapEventRecord(record: Record<string, unknown>): FarmEvent {
   };
 }
 
-function mapClimateRecord(record: Record<string, unknown>): ClimateReading {
-  const zone: ClimateZone =
-    record.zone === "greenhouse" ? "greenhouse" : "cold_storage";
-  const tempRaw = record.temperature_c ?? record.temp_c ?? 0;
-  const humidityRaw = record.humidity_pct ?? record.humidity ?? null;
+interface BackendZoneSensor {
+  id?: string;
+  name?: string;
+  last_temp_c?: number | null;
+  last_humidity?: number | null;
+  last_seen_at?: string;
+  alert_active?: boolean;
+  online?: boolean;
+}
+
+interface BackendZoneSummary {
+  zone?: string;
+  connected?: boolean;
+  avg_temp_c?: number | null;
+  alert_count?: number;
+  sensors?: BackendZoneSensor[];
+}
+
+interface BackendClimateStatusResponse {
+  cold_storage?: BackendZoneSummary;
+  greenhouse?: BackendZoneSummary;
+}
+
+function mapZoneSummaryToReading(
+  zone: ClimateZone,
+  summary?: BackendZoneSummary
+): ClimateReading | null {
+  if (!summary || !summary.connected) {
+    return null;
+  }
+
+  const primarySensor =
+    summary.sensors?.find((s) => s.online) ?? summary.sensors?.[0];
+  const tempValue =
+    summary.avg_temp_c ?? primarySensor?.last_temp_c ?? null;
+
+  if (tempValue === null || !Number.isFinite(tempValue)) {
+    return null;
+  }
 
   return {
-    id: record.id ? String(record.id) : undefined,
+    id: primarySensor?.id,
     zone,
-    temperature_c: Number(tempRaw),
-    humidity_pct: humidityRaw !== null ? Number(humidityRaw) : null,
-    recorded_at: String(record.recorded_at ?? record.created ?? ""),
+    temperature_c: Number(tempValue),
+    humidity_pct:
+      primarySensor?.last_humidity !== null &&
+      primarySensor?.last_humidity !== undefined
+        ? Number(primarySensor.last_humidity)
+        : null,
+    recorded_at: primarySensor?.last_seen_at ?? "",
+    sensor_name: primarySensor?.name,
+    online: primarySensor?.online ?? summary.connected,
+    alert_active:
+      primarySensor?.alert_active ?? (summary.alert_count ?? 0) > 0,
   };
 }
 
-function escapePbFilterValue(value: string): string {
-  return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-}
-
-function buildEventsFilter(filters?: EventFilters): string {
+function buildEventsQuery(filters?: EventFilters, page = 1): Record<string, string | number> {
+  const query: Record<string, string | number> = {
+    page,
+    perPage: 500,
+  };
   if (!filters) {
-    return "";
+    return query;
   }
-  const clauses: string[] = [];
-
   if (filters.kind) {
-    clauses.push(`kind = "${escapePbFilterValue(filters.kind)}"`);
+    query.kind = filters.kind;
   }
   if (filters.model) {
-    clauses.push(`model = "${escapePbFilterValue(filters.model)}"`);
+    query.model = filters.model;
   }
   if (filters.payment) {
-    clauses.push(`payment = "${escapePbFilterValue(filters.payment)}"`);
+    query.payment = filters.payment;
   }
   if (filters.fromDay) {
-    clauses.push(`day >= "${escapePbFilterValue(filters.fromDay)}"`);
+    query.from = filters.fromDay;
   }
   if (filters.toDay) {
-    clauses.push(`day <= "${escapePbFilterValue(filters.toDay)}"`);
+    query.to = filters.toDay;
   }
   if (filters.query?.trim()) {
-    const q = escapePbFilterValue(filters.query.trim());
-    clauses.push(
-      `(model ~ "${q}" || customer ~ "${q}" || seller ~ "${q}" || note ~ "${q}")`
-    );
+    query.q = filters.query.trim();
   }
-
-  return clauses.join(" && ");
+  return query;
 }
 
 export const pocketbaseAdapter: FarmApiAdapter = {
@@ -233,14 +274,27 @@ export const pocketbaseAdapter: FarmApiAdapter = {
   async listEvents(filters?: EventFilters): Promise<FarmEvent[]> {
     try {
       const client = pb();
-      const filter = buildEventsFilter(filters);
-      const records = await client.collection("events").getFullList({
-        sort: "-day,-created",
-        ...(filter ? { filter } : {}),
-      });
-      return records.map((r) =>
-        mapEventRecord(r as unknown as Record<string, unknown>)
-      );
+      const allItems: FarmEvent[] = [];
+      let page = 1;
+      let totalPages = 1;
+
+      do {
+        const res = await client.send<{
+          items?: Record<string, unknown>[];
+          total_pages?: number;
+        }>("/api/farm/events", {
+          method: "GET",
+          query: buildEventsQuery(filters, page),
+        });
+        const items = res.items ?? [];
+        for (const item of items) {
+          allItems.push(mapEventRecord(item));
+        }
+        totalPages = res.total_pages ?? 1;
+        page += 1;
+      } while (page <= totalPages);
+
+      return allItems;
     } catch (error) {
       throw translatePocketBaseError(error, "خطا در دریافت لیست عملیات.");
     }
@@ -249,12 +303,14 @@ export const pocketbaseAdapter: FarmApiAdapter = {
   async listCultivars(): Promise<string[]> {
     const client = pb();
     try {
-      const records = await client.collection("cultivars").getFullList({
-        filter: "active = true",
-        sort: "name",
+      const res = await client.send<{
+        items?: { name?: string }[];
+      }>("/api/farm/varieties", {
+        method: "GET",
+        query: { active: "true" },
       });
-      const names = records
-        .map((r) => String((r as Record<string, unknown>).name ?? "").trim())
+      const names = (res.items ?? [])
+        .map((r) => String(r.name ?? "").trim())
         .filter(Boolean);
       return names.length > 0 ? names : getCultivarList([]);
     } catch (error) {
@@ -273,25 +329,45 @@ export const pocketbaseAdapter: FarmApiAdapter = {
         model: input.model?.trim() ?? "",
         qty: input.qty,
         day: input.day,
-        batch: input.batch ?? null,
         note: input.note?.trim() ?? "",
       };
+
+      if (input.batch !== null && input.batch !== undefined && input.batch !== "") {
+        if (typeof input.batch === "number") {
+          payload.batch = input.batch;
+        } else {
+          const trimmedBatch = String(input.batch).trim();
+          if (/^\d+$/.test(trimmedBatch)) {
+            payload.batch = Number(trimmedBatch);
+          } else {
+            payload.source_event_id = trimmedBatch;
+          }
+        }
+      }
 
       if (input.kind === "sale") {
         payload.customer = input.customer?.trim() ?? "";
         payload.customer_type = input.customer_type ?? null;
         payload.seller = input.seller?.trim() ?? "";
+        if (input.seller_user_id) {
+          payload.seller_user_id = input.seller_user_id;
+        }
         payload.payment = input.payment ?? null;
         payload.price = input.price ?? null;
-        payload.cheque =
-          input.payment === "credit" ? (input.cheque ?? null) : null;
-        payload.due_day =
-          input.payment === "credit" ? (input.due_day ?? null) : null;
-        payload.settled_day = input.payment === "cash" ? input.day : null;
+        if (input.payment === "credit") {
+          payload.cheque = input.cheque ?? null;
+          payload.due_day = input.due_day ?? null;
+        }
       }
 
-      const created = await client.collection("events").create(payload);
-      return mapEventRecord(created as unknown as Record<string, unknown>);
+      const created = await client.send<Record<string, unknown>>(
+        "/api/farm/events",
+        {
+          method: "POST",
+          body: payload,
+        }
+      );
+      return mapEventRecord(created);
     } catch (error) {
       throw translatePocketBaseError(error, "خطا در ثبت عملیات.");
     }
@@ -299,10 +375,14 @@ export const pocketbaseAdapter: FarmApiAdapter = {
 
   async settleSale(eventId: string, settleDay: string): Promise<FarmEvent> {
     try {
-      const updated = await pb()
-        .collection("events")
-        .update(eventId, { settled_day: settleDay });
-      return mapEventRecord(updated as unknown as Record<string, unknown>);
+      const updated = await pb().send<Record<string, unknown>>(
+        `/api/farm/sales/${encodeURIComponent(eventId)}/settle`,
+        {
+          method: "POST",
+          body: { day: settleDay },
+        }
+      );
+      return mapEventRecord(updated);
     } catch (error) {
       throw translatePocketBaseError(error, "خطا در ثبت تسویه فاکتور.");
     }
@@ -313,10 +393,14 @@ export const pocketbaseAdapter: FarmApiAdapter = {
     withdrawDay: string
   ): Promise<FarmEvent> {
     try {
-      const updated = await pb()
-        .collection("events")
-        .update(eventId, { withdrawn_day: withdrawDay });
-      return mapEventRecord(updated as unknown as Record<string, unknown>);
+      const updated = await pb().send<Record<string, unknown>>(
+        `/api/farm/sales/${encodeURIComponent(eventId)}/withdraw`,
+        {
+          method: "POST",
+          body: { day: withdrawDay },
+        }
+      );
+      return mapEventRecord(updated);
     } catch (error) {
       throw translatePocketBaseError(error, "خطا در ثبت برداشت پورسانت.");
     }
@@ -324,15 +408,20 @@ export const pocketbaseAdapter: FarmApiAdapter = {
 
   async getClimateReadings(): Promise<ClimateReading[]> {
     try {
-      const records = await pb().collection("climate_readings").getFullList({
-        sort: "-recorded_at",
-      });
-      if (!records || records.length === 0) {
-        return [];
-      }
-      return records.map((r) =>
-        mapClimateRecord(r as unknown as Record<string, unknown>)
+      const res = await pb().send<BackendClimateStatusResponse>(
+        "/api/climate/status",
+        { method: "GET" }
       );
+      const readings: ClimateReading[] = [];
+      const cold = mapZoneSummaryToReading("cold_storage", res.cold_storage);
+      if (cold) {
+        readings.push(cold);
+      }
+      const greenhouse = mapZoneSummaryToReading("greenhouse", res.greenhouse);
+      if (greenhouse) {
+        readings.push(greenhouse);
+      }
+      return readings;
     } catch (error) {
       if (error instanceof ClientResponseError && error.status === 401) {
         handleUnauthorized();
