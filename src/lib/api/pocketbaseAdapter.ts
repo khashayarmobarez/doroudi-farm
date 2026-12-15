@@ -212,7 +212,7 @@ function mapZoneSummaryToReading(
 function buildEventsQuery(filters?: EventFilters, page = 1): Record<string, string | number> {
   const query: Record<string, string | number> = {
     page,
-    perPage: 500,
+    per_page: 500,
   };
   if (!filters) {
     return query;
@@ -221,7 +221,7 @@ function buildEventsQuery(filters?: EventFilters, page = 1): Record<string, stri
     query.kind = filters.kind;
   }
   if (filters.model) {
-    query.model = filters.model;
+    query.variety = filters.model;
   }
   if (filters.payment) {
     query.payment = filters.payment;
@@ -428,5 +428,45 @@ export const pocketbaseAdapter: FarmApiAdapter = {
       }
       return [];
     }
+  },
+
+  subscribeToClimateUpdates(onUpdate: () => void): () => void {
+    if (typeof window === "undefined") {
+      return () => {};
+    }
+    const client = pb();
+    if (!client.authStore.isValid) {
+      return () => {};
+    }
+
+    let disposed = false;
+    let unsubscribeFn: (() => Promise<void> | void) | null = null;
+
+    client
+      .collection("climate_sensors")
+      .subscribe("*", () => {
+        if (!disposed) {
+          onUpdate();
+        }
+      })
+      .then((unsub) => {
+        if (disposed) {
+          void Promise.resolve(unsub()).catch(() => {});
+          return;
+        }
+        unsubscribeFn = unsub;
+      })
+      .catch(() => {
+        // Realtime SSE may be unavailable if sensors/rules are not ready; 60s polling remains active.
+      });
+
+    return () => {
+      disposed = true;
+      if (unsubscribeFn) {
+        const fn = unsubscribeFn;
+        unsubscribeFn = null;
+        void Promise.resolve(fn()).catch(() => {});
+      }
+    };
   },
 };

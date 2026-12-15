@@ -27,5 +27,6 @@ export interface FarmApiAdapter {
   settleSale(eventId: string, settleDay: string): Promise<FarmEvent>;
   withdrawCommission(eventId: string, withdrawDay: string): Promise<FarmEvent>;
   getClimateReadings(): Promise<ClimateReading[]>;
+  subscribeToClimateUpdates?(onUpdate: () => void): () => void;
   switchRole?(role: UserRole): Promise<UserProfile>;
 }

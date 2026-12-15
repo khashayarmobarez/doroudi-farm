@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-vazirmatn);
+  --font-sans: var(--font-dana);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-vazirmatn);
+  --font-heading: var(--font-dana);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -71,8 +71,8 @@
   --card-foreground: oklch(0.141 0.005 285.823);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.141 0.005 285.823);
-  /* Botanical Operations — Deep Teal-Jade accent (#0f5e59) */
-  --primary: #0f5e59;
+  /* Botanical Operations — Royal Amethyst accent (#724CA0) */
+  --primary: #724CA0;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.967 0.001 286.375); /* zinc-100 */
   --secondary-foreground: oklch(0.21 0.006 285.885);
@@ -83,8 +83,8 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.92 0.004 286.32);     /* zinc-200 */
   --input: oklch(0.92 0.004 286.32);
-  --ring: #0f5e59;
-  --chart-1: #0f5e59;
+  --ring: #724CA0;
+  --chart-1: #724CA0;
   --chart-2: #0284c7;
   --chart-3: #4f46e5;
   --chart-4: #7c3aed;
@@ -92,12 +92,12 @@
   --radius: 0.625rem;
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: #0f5e59;
+  --sidebar-primary: #724CA0;
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.967 0.001 286.375);
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
   --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: #0f5e59;
+  --sidebar-ring: #724CA0;
 
   /* Semantic stage colors (Botanical Operations) */
   --stage-cold-storage: #0284c7;       /* sky-600 */
@@ -121,7 +121,7 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.21 0.006 285.885);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: #34d399;                       /* jade-400 */
+  --primary: #a78bfa;                       /* violet-400 */
   --primary-foreground: oklch(0.141 0.005 285.823);
   --secondary: oklch(0.274 0.006 286.033);  /* zinc-800 */
   --secondary-foreground: oklch(0.985 0 0);
@@ -132,20 +132,20 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
-  --ring: #34d399;
-  --chart-1: #34d399;
+  --ring: #a78bfa;
+  --chart-1: #a78bfa;
   --chart-2: #38bdf8;
   --chart-3: #818cf8;
   --chart-4: #a78bfa;
   --chart-5: #fbbf24;
   --sidebar: oklch(0.21 0.006 285.885);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: #34d399;
+  --sidebar-primary: #a78bfa;
   --sidebar-primary-foreground: oklch(0.141 0.005 285.823);
   --sidebar-accent: oklch(0.274 0.006 286.033);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: #34d399;
+  --sidebar-ring: #a78bfa;
 
   /* Semantic stage colors (Dark mode) */
   --stage-cold-storage: #38bdf8;
@@ -233,7 +233,7 @@
   .emerald-specular {
     box-shadow:
       0 1px 0 0 rgb(255 255 255 / 0.12) inset,
-      0 12px 32px -12px rgb(15 94 89 / 0.30);
+      0 12px 32px -12px rgb(114 76 160 / 0.30);
   }
 
   .animate-botanical-glow {
@@ -319,9 +319,9 @@
   height: min(72vw, 780px);
   background: radial-gradient(
     circle at center,
-    rgb(15 94 89 / 0.16) 0%,
-    rgb(15 94 89 / 0.08) 38%,
-    rgb(15 94 89 / 0.02) 66%,
+    rgb(114 76 160 / 0.15) 0%,
+    rgb(114 76 160 / 0.07) 38%,
+    rgb(114 76 160 / 0.02) 66%,
     transparent 100%
   );
 }
@@ -329,9 +329,9 @@
 .dark .botanical-mesh-orb-teal {
   background: radial-gradient(
     circle at center,
-    rgb(52 211 153 / 0.15) 0%,
-    rgb(15 94 89 / 0.09) 40%,
-    rgb(15 94 89 / 0.02) 68%,
+    rgb(167 139 250 / 0.15) 0%,
+    rgb(114 76 160 / 0.12) 40%,
+    rgb(114 76 160 / 0.03) 68%,
     transparent 100%
   );
 }
@@ -386,7 +386,7 @@
   position: absolute;
   inset: 0;
   background-image: radial-gradient(
-    rgb(15 94 89 / 0.12) 1px,
+    rgb(114 76 160 / 0.12) 1px,
     transparent 1px
   );
   background-size: 26px 26px;
@@ -399,7 +399,7 @@
 
 .dark .botanical-mesh-grid {
   background-image: radial-gradient(
-    rgb(52 211 153 / 0.11) 1px,
+    rgb(167 139 250 / 0.11) 1px,
     transparent 1px
   );
 }

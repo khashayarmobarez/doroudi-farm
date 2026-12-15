@@ -29,7 +29,7 @@ export function CultivarCombobox({
   value,
   onChange,
   cultivars,
-  placeholder = "انتخاب یا افزودن رقم لیلیوم...",
+  placeholder = "انتخاب یا افزودن نوع لیلیوم...",
   ariaInvalid = false,
 }: CultivarComboboxProps) {
   const [open, setOpen] = useState(false);

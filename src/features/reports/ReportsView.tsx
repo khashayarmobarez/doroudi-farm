@@ -289,7 +289,7 @@ export function ReportsView() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="text-start">رقم لیلیوم</TableHead>
+                      <TableHead className="text-start">نوع لیلیوم</TableHead>
                       <TableHead className="text-start">
                         برداشت (شاخه)
                       </TableHead>

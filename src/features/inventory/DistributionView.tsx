@@ -130,7 +130,7 @@ export function DistributionView() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="text-start">رقم لیلیوم</TableHead>
+                      <TableHead className="text-start">نوع لیلیوم</TableHead>
                       <TableHead className="text-start">دریافت شاخه</TableHead>
                       <TableHead className="text-start">فروش شاخه</TableHead>
                       <TableHead className="text-start">موجودی شاخه</TableHead>

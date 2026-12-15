@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import {
   useMutation,
   useQuery,
@@ -7,6 +8,10 @@ import {
 } from "@tanstack/react-query";
 import { farmApi, type EventFilters } from "@/lib/api";
 import type { CreateEventInput } from "@/lib/domain/types";
+
+const CLIMATE_POLL_INTERVAL_MS = 60_000;
+let activeClimateSubscribers = 0;
+let teardownClimateSubscription: (() => void) | null = null;
 
 export const farmQueryKeys = {
   all: ["farm"] as const,
@@ -30,9 +35,33 @@ export function useCultivars() {
 }
 
 export function useClimateReadings() {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (!farmApi.subscribeToClimateUpdates) {
+      return;
+    }
+
+    activeClimateSubscribers += 1;
+    if (activeClimateSubscribers === 1) {
+      teardownClimateSubscription = farmApi.subscribeToClimateUpdates(() => {
+        void queryClient.invalidateQueries({ queryKey: farmQueryKeys.climate() });
+      });
+    }
+
+    return () => {
+      activeClimateSubscribers = Math.max(0, activeClimateSubscribers - 1);
+      if (activeClimateSubscribers === 0 && teardownClimateSubscription) {
+        teardownClimateSubscription();
+        teardownClimateSubscription = null;
+      }
+    };
+  }, [queryClient]);
+
   return useQuery({
     queryKey: farmQueryKeys.climate(),
     queryFn: () => farmApi.getClimateReadings(),
+    refetchInterval: CLIMATE_POLL_INTERVAL_MS,
   });
 }
 

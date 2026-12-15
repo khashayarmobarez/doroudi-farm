@@ -561,10 +561,10 @@ export function validateNewEvent(
     }
   } else {
     if (!effectiveModel) {
-      return fail("نام رقم لیلیوم را وارد کنید.", "model");
+      return fail("نام نوع لیلیوم را وارد کنید.", "model");
     }
     if (effectiveModel.length > MAX_MODEL_LENGTH) {
-      return fail("نام رقم لیلیوم نباید بیش از ۸۰ کاراکتر باشد.", "model");
+      return fail("نام نوع لیلیوم نباید بیش از ۸۰ کاراکتر باشد.", "model");
     }
   }
 

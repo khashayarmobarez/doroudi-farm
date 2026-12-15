@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MenuIcon, SproutIcon, ThermometerIcon } from "lucide-react";
+import { MenuIcon, ThermometerIcon } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { BrandLogo } from "@/components/shared/BrandLogo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -66,7 +67,7 @@ export function MobileHeader({
           <SheetHeader className="border-b border-sidebar-border px-4 py-4 text-start">
             <div className="flex items-center gap-3">
               <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <SproutIcon className="size-5" />
+                <BrandLogo tone="on-primary" className="size-6" />
               </div>
               <div className="min-w-0">
                 <SheetTitle className="text-sm font-bold text-sidebar-foreground">

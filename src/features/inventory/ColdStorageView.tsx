@@ -133,7 +133,7 @@ export function ColdStorageView() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="text-start">رقم لیلیوم</TableHead>
+                      <TableHead className="text-start">نوع لیلیوم</TableHead>
                       <TableHead className="text-start">ورودی (پیاز)</TableHead>
                       <TableHead className="text-start">خروجی (پیاز)</TableHead>
                       <TableHead className="text-start">موجودی پیاز</TableHead>

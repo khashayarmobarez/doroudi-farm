@@ -14,12 +14,12 @@ import {
   ShoppingBagIcon,
   SnowflakeIcon,
   SparklesIcon,
-  SproutIcon,
   TruckIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { BrandLogo } from "@/components/shared/BrandLogo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -118,7 +118,7 @@ const TELEMETRY_PILLS: TelemetryPill[] = [
   },
   {
     id: "cultivars",
-    label: "۵ رقم ممتاز لیلیوم",
+    label: "۵ نوع ممتاز لیلیوم",
     icon: Flower2Icon,
     iconClass: "text-violet-300",
     floatDelayClass: "[animation-delay:2400ms]",
@@ -246,7 +246,7 @@ export function LoginShowcase() {
           <div className="pointer-events-none relative z-10 flex items-center justify-between gap-4">
             <div className="glass-card-dark inline-flex items-center gap-3 rounded-2xl px-4 py-2.5 shadow-lg">
               <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/30">
-                <SproutIcon className="size-5" />
+                <BrandLogo tone="on-dark" className="size-5" />
               </div>
               <div className="text-start">
                 <p className="text-sm font-bold text-white">مزرعه درودی</p>
@@ -323,7 +323,7 @@ export function LoginShowcase() {
             className="absolute inset-x-0 -top-24 mx-auto size-80 rounded-full blur-3xl lg:top-12"
             style={{
               background:
-                "radial-gradient(circle, rgb(15 94 89 / 0.16) 0%, transparent 72%)",
+                "radial-gradient(circle, rgb(114 76 160 / 0.16) 0%, transparent 72%)",
             }}
           />
           <div
@@ -339,7 +339,7 @@ export function LoginShowcase() {
           <Card className="glass-panel emerald-specular rounded-2xl border-border/70 backdrop-blur-xl">
             <CardHeader className="space-y-2.5 pb-4 text-center">
               <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm ring-4 ring-primary/10">
-                <SproutIcon className="size-6" />
+                <BrandLogo tone="on-primary" className="size-7" />
               </div>
               <div className="space-y-1">
                 <CardTitle className="text-xl font-bold sm:text-2xl">

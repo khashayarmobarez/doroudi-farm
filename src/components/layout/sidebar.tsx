@@ -6,10 +6,10 @@ import { usePathname } from "next/navigation";
 import {
   PanelRightCloseIcon,
   PanelRightOpenIcon,
-  SproutIcon,
   UserIcon,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { BrandLogo } from "@/components/shared/BrandLogo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -49,7 +49,7 @@ export function Sidebar() {
         {!collapsed && (
           <Link href="/" className="flex min-w-0 items-center gap-2.5 text-start">
             <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <SproutIcon className="size-4" />
+              <BrandLogo tone="on-primary" className="size-5" />
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-sidebar-foreground">

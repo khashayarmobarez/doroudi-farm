@@ -353,7 +353,7 @@ function OperationFormContent({
       {/* Cultivar / Stock / Batch Smart Selectors */}
       {kind === "receive" && (
         <div className="space-y-2 text-start">
-          <Label>رقم لیلیوم</Label>
+          <Label>نوع لیلیوم</Label>
           <Controller
             control={form.control}
             name="model"

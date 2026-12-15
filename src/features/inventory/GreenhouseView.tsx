@@ -276,7 +276,7 @@ export function GreenhouseView() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="text-start">رقم لیلیوم</TableHead>
+                      <TableHead className="text-start">نوع لیلیوم</TableHead>
                       <TableHead className="text-start">ورود پیاز</TableHead>
                       <TableHead className="text-start">
                         در انتظار کاشت
